@@ -42,6 +42,7 @@
 //x265 version info
 static const unsigned int VERSION_X265_MINIMUM_VER = 36;
 static const unsigned int VERSION_X265_MINIMUM_REV =  0;
+static const unsigned int VERSION_X265_CURRENT_VER = 43;
 
 // ------------------------------------------------------------
 // Helper Macros
@@ -284,10 +285,10 @@ bool X265Encoder::isVersionSupported(const unsigned int &revision, const bool &m
 		log(tr("\nERROR: Your version of x265 is too old! (Minimum required revision is %1.%2+%3)").arg(QString::number(VERSION_X265_MINIMUM_VER / 10), QString::number(VERSION_X265_MINIMUM_VER % 10), QString::number(VERSION_X265_MINIMUM_REV)));
 		return false;
 	}
-	else if(core > VERSION_X265_MINIMUM_VER)
+	else if(core > VERSION_X265_CURRENT_VER)
 	{
 		log(tr("\nWARNING: Your version of x265 is newer than the latest tested version, take care!"));
-		log(tr("This application works best with x265 version %1.%2. Newer versions may work or not.").arg(QString::number(VERSION_X265_MINIMUM_VER / 10), QString::number(VERSION_X265_MINIMUM_VER % 10)));
+		log(tr("This application works best with x265 version %1.%2. Newer versions may work or not.").arg(QString::number(VERSION_X265_CURRENT_VER / 10), QString::number(VERSION_X265_CURRENT_VER % 10)));
 	}
 	
 	return true;
@@ -404,9 +405,9 @@ void X265Encoder::buildCommandLine(QStringList &cmdLine, const bool &usePipe, co
 
 void X265Encoder::runEncodingPass_init(QList<QRegExp*> &patterns)
 {
-	patterns << new QRegExp("\\[(\\d+)\\.(\\d+)%\\].+frames");   //regExpProgress
+	patterns << new QRegExp("\\[(\\d+)\\.(\\d+)%\\].+frames", Qt::CaseInsensitive); //regExpProgress
 	patterns << new QRegExp("indexing.+\\[(\\d+)\\.(\\d+)%\\]"); //regExpIndexing
-	patterns << new QRegExp("^(\\d+) frames:"); //regExpFrameCnt
+	patterns << new QRegExp("^(\\d+) frames\\b", Qt::CaseInsensitive); //regExpFrameCnt
 	patterns << new QRegExp("\\[\\s*(\\d+)\\.(\\d+)%\\]\\s+(\\d+)/(\\d+)\\s(\\d+).(\\d+)\\s(\\d+).(\\d+)\\s+(\\d+):(\\d+):(\\d+)\\s+(\\d+):(\\d+):(\\d+)"); //regExpModified
 }
 
