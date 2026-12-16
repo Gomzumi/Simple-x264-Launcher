@@ -33,7 +33,6 @@
 //Internal
 #include "global.h"
 #include "model_sysinfo.h"
-#include "win_updater.h"
 #include "encoder_factory.h"
 
 //MUtils
@@ -157,13 +156,6 @@ int BinariesCheckThread::threadMain(void)
 	for(int i = 0; i < 2; i++)
 	{
 		binFiles << qMakePair(AVS_CHECK_BINARY(m_sysinfo, bool(i)), false);
-	}
-	for(size_t i = 0; UpdaterDialog::BINARIES[i].name; i++)
-	{
-		if(UpdaterDialog::BINARIES[i].exec)
-		{
-			binFiles << qMakePair(QString("%1/toolset/common/%2").arg(m_sysinfo->getAppPath(), QString::fromLatin1(UpdaterDialog::BINARIES[i].name)), false);
-		}
 	}
 
 	//Actually validate the binaries

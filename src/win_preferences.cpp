@@ -80,7 +80,6 @@ PreferencesDialog::PreferencesDialog(QWidget *parent, PreferencesModel *preferen
 	ui->labelSaveToSourceFolder->installEventFilter(this);
 	ui->labelEnableSounds      ->installEventFilter(this);
 	ui->labelDisableWarnings   ->installEventFilter(this);
-	ui->labelNoUpdateReminder  ->installEventFilter(this);
 	ui->labelSaveQueueNoConfirm->installEventFilter(this);
 
 	ui->checkBoxDummy1->installEventFilter(this);
@@ -106,7 +105,6 @@ void PreferencesDialog::showEvent(QShowEvent *event)
 	UPDATE_CHECKBOX(ui->checkSaveLogFiles,       m_preferences->getSaveLogFiles());
 	UPDATE_CHECKBOX(ui->checkSaveToSourceFolder, m_preferences->getSaveToSourcePath());
 	UPDATE_CHECKBOX(ui->checkEnableSounds,       m_preferences->getEnableSounds());
-	UPDATE_CHECKBOX(ui->checkNoUpdateReminder,   m_preferences->getNoUpdateReminder());
 	UPDATE_CHECKBOX(ui->checkDisableWarnings,    m_preferences->getDisableWarnings(), true);
 	UPDATE_CHECKBOX(ui->checkSaveQueueNoConfirm, m_preferences->getSaveQueueNoConfirm());
 	
@@ -133,7 +131,6 @@ bool PreferencesDialog::eventFilter(QObject *o, QEvent *e)
 		emulateMouseEvent(o, e, ui->labelSaveToSourceFolder, ui->checkSaveToSourceFolder);
 		emulateMouseEvent(o, e, ui->labelEnableSounds,       ui->checkEnableSounds);
 		emulateMouseEvent(o, e, ui->labelDisableWarnings,    ui->checkDisableWarnings);
-		emulateMouseEvent(o, e, ui->labelNoUpdateReminder,   ui->checkNoUpdateReminder);
 		emulateMouseEvent(o, e, ui->labelSaveQueueNoConfirm, ui->checkSaveQueueNoConfirm);
 	}
 	return false;
@@ -166,7 +163,6 @@ void PreferencesDialog::done(int n)
 	m_preferences->setProcessPriority   (ui->comboBoxPriority->itemData(ui->comboBoxPriority->currentIndex()).toInt());
 	m_preferences->setEnableSounds      (ui->checkEnableSounds->isChecked());
 	m_preferences->setDisableWarnings   (ui->checkDisableWarnings->isChecked());
-	m_preferences->setNoUpdateReminder  (ui->checkNoUpdateReminder->isChecked());
 	m_preferences->setSaveQueueNoConfirm(ui->checkSaveQueueNoConfirm->isChecked());
 
 	PreferencesModel::savePreferences(m_preferences);

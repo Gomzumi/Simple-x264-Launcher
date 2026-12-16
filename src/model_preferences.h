@@ -61,7 +61,6 @@ public:
 	PREFERENCES_MAKE_I(ProcessPriority)
 	PREFERENCES_MAKE_B(EnableSounds)
 	PREFERENCES_MAKE_B(DisableWarnings)
-	PREFERENCES_MAKE_B(NoUpdateReminder)
 	PREFERENCES_MAKE_B(AbortOnTimeout)
 	PREFERENCES_MAKE_B(SkipVersionTest)
 	PREFERENCES_MAKE_B(NoSystrayWarning)

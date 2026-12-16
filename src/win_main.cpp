@@ -41,7 +41,6 @@
 #include "win_addJob.h"
 #include "win_about.h"
 #include "win_preferences.h"
-#include "win_updater.h"
 #include "resource.h"
 
 //MUtils
@@ -77,7 +76,6 @@
 //Constants
 static const char *tpl_last   = "<LAST_USED>";
 static const char *home_url   = "http://muldersoft.com/";
-static const char *update_url = "https://github.com/lordmulder/Simple-x264-Launcher/releases/latest";
 static const char *avs_dl_url = "http://sourceforge.net/projects/avisynth2/files/AviSynth%202.5/";
 static const char *python_url = "https://www.python.org/downloads/";
 static const char *vsynth_url = "http://www.vapoursynth.com/";
@@ -226,7 +224,6 @@ MainWindow::MainWindow(const MUtils::CPUFetaures::cpu_info_t &cpuFeatures, MUtil
 	connect(ui->actionPostOp_Hibernate, SIGNAL(triggered()), this, SLOT(postOpActionTriggered()));
 	connect(ui->actionAbout,            SIGNAL(triggered()), this, SLOT(showAbout()));
 	connect(ui->actionPreferences,      SIGNAL(triggered()), this, SLOT(showPreferences()));
-	connect(ui->actionCheckForUpdates,  SIGNAL(triggered()), this, SLOT(checkUpdates()));
 	ui->actionCleanup_Finished->setData(QVariant(bool(0)));
 	ui->actionCleanup_Enqueued->setData(QVariant(bool(1)));
 	ui->actionPostOp_DoNothing->setData(QVariant(POST_OP_DONOTHING));
@@ -292,18 +289,6 @@ MainWindow::MainWindow(const MUtils::CPUFetaures::cpu_info_t &cpuFeatures, MUtil
 
 	//Init taskbar progress
 	m_taskbar.reset(new MUtils::Taskbar7(this));
-
-	//Create corner widget
-	QLabel *checkUp = new QLabel(ui->menubar);
-	checkUp->setText(QString("<nobr><img src=\":/buttons/exclamation_small.png\">&nbsp;<b style=\"color:darkred\">%1</b>&nbsp;&nbsp;&nbsp;</nobr>").arg(tr("Check for Updates")));
-	checkUp->setFixedHeight(ui->menubar->height());
-	checkUp->setCursor(QCursor(Qt::PointingHandCursor));
-	m_inputFilter_checkUp.reset(new InputEventFilter(checkUp));
-	m_inputFilter_checkUp->addMouseFilter(Qt::LeftButton,  0);
-	m_inputFilter_checkUp->addMouseFilter(Qt::RightButton, 0);
-	connect(m_inputFilter_checkUp.data(), SIGNAL(mouseClicked(int)), this, SLOT(checkUpdates()));
-	checkUp->hide();
-	ui->menubar->setCornerWidget(checkUp);
 
 	//Create timer
 	m_fileTimer.reset(new QTimer(this));
@@ -1064,57 +1049,8 @@ void MainWindow::init(void)
 		m_label[1]->setVisible(false);
 	}
 
-	//---------------------------------------
-	// Check for Expiration
-	//---------------------------------------
-
-	if(MUtils::Version::app_build_date().addMonths(12) < MUtils::OS::current_date())
-	{
-		if(QWidget *cornerWidget = ui->menubar->cornerWidget()) cornerWidget->show();
-		QString text;
-		text += QString("<nobr><tt>%1</tt></nobr><br><br>").arg(tr("Your version of Simple x264 Launcher is more than 12 months old!").replace('-', "&minus;"));
-		text += QString("<nobr><tt>%1<br><a href=\"%2\">%3</a><br><br>").arg(tr("You can download the most recent version from the official web-site now:").replace('-', "&minus;"), QString::fromLatin1(update_url), QString::fromLatin1(update_url).replace("-", "&minus;"));
-		text += QString("<nobr><tt>%1</tt></nobr><br>").arg(tr("Alternatively, click 'Check for Updates' to run the auto-update utility.").replace('-', "&minus;"));
-		QMessageBox msgBox(this);
-		msgBox.setIconPixmap(QIcon(":/images/update.png").pixmap(56,56));
-		msgBox.setWindowTitle(tr("Update Notification"));
-		msgBox.setWindowFlags(Qt::Window | Qt::WindowTitleHint | Qt::CustomizeWindowHint);
-		msgBox.setText(text);
-		QPushButton *btn1 = msgBox.addButton(tr("Check for Updates"), QMessageBox::AcceptRole);
-		QPushButton *btn2 = msgBox.addButton(tr("Discard"), QMessageBox::NoRole);
-		QPushButton *btn3 = msgBox.addButton(btn2->text(), QMessageBox::RejectRole);
-		btn2->setEnabled(false);
-		btn3->setVisible(false);
-		QTimer::singleShot(7500, btn2, SLOT(hide()));
-		QTimer::singleShot(7500, btn3, SLOT(show()));
-		if(msgBox.exec() == 0)
-		{
-			QTimer::singleShot(0, this, SLOT(checkUpdates()));
-			return;
-		}
-	}
-	else if(!parseCommandLineArgs())
-	{
-		//Update reminder
-		if(arguments.contains(CLI_PARAM_FIRST_RUN))
-		{
-			qWarning("First run -> resetting update check now!");
-			m_recentlyUsed->setLastUpdateCheck(0);
-			RecentlyUsed::saveRecentlyUsed(m_recentlyUsed.data());
-		}
-		else if(m_recentlyUsed->lastUpdateCheck() + 14 < MUtils::OS::current_date().toJulianDay())
-		{
-			if(QWidget *cornerWidget = ui->menubar->cornerWidget()) cornerWidget->show();
-			if(!m_preferences->getNoUpdateReminder())
-			{
-				if(QMessageBox::warning(this, tr("Update Notification"), QString("<nobr>%1</nobr>").arg(tr("Your last update check was more than 14 days ago. Check for updates now?")), tr("Check for Updates"), tr("Discard")) == 0)
-				{
-					QTimer::singleShot(0, this, SLOT(checkUpdates()));
-					return;
-				}
-			}
-		}
-	}
+	//Parse command-line arguments
+	parseCommandLineArgs();
 
 	//Load queued jobs
 	if(m_jobList->loadQueuedJobs(m_sysinfo.data()) > 0)
@@ -1281,39 +1217,6 @@ void MainWindow::handleCommand(const int &command, const QStringList &args, cons
 	default:
 		MUTILS_THROW("Unknown command received!");
 	}
-}
-
-/*
- * Check for new updates
- */
-void MainWindow::checkUpdates(void)
-{
-	ENSURE_APP_IS_READY();
-
-	if(countRunningJobs() > 0)
-	{
-		QMessageBox::warning(this, tr("Jobs Are Running"), tr("Sorry, can not update while there still are running jobs!"));
-		return;
-	}
-
-	UpdaterDialog *updater = new UpdaterDialog(this, m_sysinfo.data(), update_url);
-	const int ret = updater->exec();
-
-	if(updater->getSuccess())
-	{
-		m_recentlyUsed->setLastUpdateCheck(MUtils::OS::current_date().toJulianDay());
-		RecentlyUsed::saveRecentlyUsed(m_recentlyUsed.data());
-		if(QWidget *cornerWidget = ui->menubar->cornerWidget()) cornerWidget->hide();
-	}
-
-	if(ret == UpdaterDialog::READY_TO_INSTALL_UPDATE)
-	{
-		qWarning("Exitting program to install update...");
-		close();
-		QApplication::quit();
-	}
-
-	MUTILS_DELETE(updater);
 }
 
 /*

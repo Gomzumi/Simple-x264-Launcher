@@ -22,7 +22,6 @@
     <file>buttons/door_in.png</file>
     <file>buttons/error.png</file>
     <file>buttons/exclamation.png</file>
-    <file>buttons/exclamation_small.png</file>
     <file>buttons/find.png</file>
     <file>buttons/flag.png</file>
     <file>buttons/folder_add.png</file>
@@ -54,7 +53,6 @@
     <file>buttons/text_wrapping.png</file>
     <file>buttons/transmit.png</file>
     <file>buttons/trash.png</file>
-    <file>buttons/update.png</file>
     <file>buttons/world_link.png</file>
     <file>buttons/wrench.png</file>
     <file>buttons/x264.png</file>
@@ -62,13 +60,10 @@
     <file>icons/movie.ico</file>
     <file>images/avisynth.png</file>
     <file>images/help.png</file>
-    <file>images/loading.gif</file>
     <file>images/movie.png</file>
     <file>images/nvencc.png</file>
     <file>images/python.png</file>
     <file>images/spinner.gif</file>
-    <file>images/update.png</file>
-    <file>images/update_wizard.png</file>
     <file>images/x264.png</file>
     <file>images/x265.png</file>
     <file>sounds/beep.wav</file>

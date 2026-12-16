@@ -97,7 +97,6 @@ private:
 
 	QScopedPointer<InputEventFilter> m_inputFilter_jobList;
 	QScopedPointer<InputEventFilter> m_inputFilter_version;
-	QScopedPointer<InputEventFilter> m_inputFilter_checkUp;
 
 	QScopedPointer<JobListModel> m_jobList;
 	QScopedPointer<OptionsModel> m_options;
@@ -129,7 +128,6 @@ private slots:
 	void copyLogToClipboard(bool checked);
 	void saveLogToLocalFile(bool checked);
 	void toggleLineWrapping(bool checked);
-	void checkUpdates(void);
 	void handlePendingFiles(void);
 	void init(void);
 	void handleCommand(const int &command, const QStringList &args, const quint32 &flags = 0);

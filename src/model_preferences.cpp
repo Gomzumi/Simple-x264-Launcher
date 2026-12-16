@@ -77,7 +77,6 @@ void PreferencesModel::initPreferences(PreferencesModel *preferences)
 	INIT_VALUE(ProcessPriority,    -1   );
 	INIT_VALUE(EnableSounds,       false);
 	INIT_VALUE(DisableWarnings,    false);
-	INIT_VALUE(NoUpdateReminder,   false);
 	INIT_VALUE(AbortOnTimeout,     true );
 	INIT_VALUE(SkipVersionTest,    false);
 	INIT_VALUE(NoSystrayWarning,   false);
@@ -99,7 +98,6 @@ void PreferencesModel::loadPreferences(PreferencesModel *preferences)
 	LOAD_VALUE_I(ProcessPriority   );
 	LOAD_VALUE_B(EnableSounds      );
 	LOAD_VALUE_B(DisableWarnings   );
-	LOAD_VALUE_B(NoUpdateReminder  );
 	LOAD_VALUE_B(NoSystrayWarning  );
 	LOAD_VALUE_B(SaveQueueNoConfirm);
 
@@ -122,7 +120,6 @@ void PreferencesModel::savePreferences(PreferencesModel *preferences)
 	STORE_VALUE(ProcessPriority   );
 	STORE_VALUE(EnableSounds      );
 	STORE_VALUE(DisableWarnings   );
-	STORE_VALUE(NoUpdateReminder  );
 	STORE_VALUE(NoSystrayWarning  );
 	STORE_VALUE(SaveQueueNoConfirm);
 	

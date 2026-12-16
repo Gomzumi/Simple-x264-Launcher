@@ -401,8 +401,6 @@
      <addaction name="separator"/>
      <addaction name="actionWebX265FreeCodecs"/>
     </widget>
-    <addaction name="actionCheckForUpdates"/>
-    <addaction name="separator"/>
     <addaction name="actionWebMulder"/>
     <addaction name="actionWebX264"/>
     <addaction name="actionWebX265"/>
@@ -686,15 +684,6 @@
    </property>
    <property name="text">
     <string>VapourSynth Manual</string>
-   </property>
-  </action>
-  <action name="actionCheckForUpdates">
-   <property name="icon">
-    <iconset resource="../res/resources.qrc">
-     <normaloff>:/buttons/update.png</normaloff>:/buttons/update.png</iconset>
-   </property>
-   <property name="text">
-    <string>Check for new Updates</string>
    </property>
   </action>
   <action name="actionWebAvisynthPlus">

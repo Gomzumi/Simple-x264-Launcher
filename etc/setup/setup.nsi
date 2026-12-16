@@ -729,7 +729,7 @@ Function RunAppFunction
 	!insertmacro DisableNextButton $R0
 	!insertmacro GetExecutableName $R0
 	${StdUtils.ExecShellAsUser} $R1 "$INSTDIR" "explore" ""
-	${StdUtils.ExecShellAsUser} $R1 "$INSTDIR\$R0" "open" "--first-run"
+	${StdUtils.ExecShellAsUser} $R1 "$INSTDIR\$R0" "open" ""
 FunctionEnd
 
 Function ShowReadmeFunction
@@ -741,6 +741,6 @@ Function .onInstSuccess
 	${If} ${UnattendedMode}
 		!insertmacro GetExecutableName $R0
 		${StdUtils.ExecShellAsUser} $R1 "$INSTDIR" "explore" ""
-		${StdUtils.ExecShellAsUser} $R1 "$INSTDIR\$R0" "open" "--first-run"
+		${StdUtils.ExecShellAsUser} $R1 "$INSTDIR\$R0" "open" ""
 	${EndIf}
 FunctionEnd

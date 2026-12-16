@@ -50,17 +50,14 @@ public:
 	QString sourceDirectory(void) { return m_sourceDirectory; }
 	QString outputDirectory(void) { return m_outputDirectory; }
 	int filterIndex(void)         { return m_filterIndex; }
-	int lastUpdateCheck(void)     { return m_lastUpdateCheck; }
 
 	//Setter
 	void setSourceDirectory(const QString &sourceDirectory) { m_sourceDirectory = sourceDirectory; }
 	void setOutputDirectory(const QString &outputDirectory) { m_outputDirectory = outputDirectory; }
 	void setFilterIndex(const int filterIndex)              { m_filterIndex = filterIndex; }
-	void setLastUpdateCheck(const int updateCheck)          { m_lastUpdateCheck = updateCheck; }
 
 protected:
 	QString m_sourceDirectory;
 	QString m_outputDirectory;
 	int m_filterIndex;
-	int m_lastUpdateCheck;
 };
