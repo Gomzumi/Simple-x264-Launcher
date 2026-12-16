@@ -1,0 +1,93 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v3.05)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  QT_VERSION: '6.12.1'
+
+jobs:
+  release:
+    name: Windows x64
+    runs-on: windows-2025-vs2026
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check release tag
+        env:
+          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git check-ref-format "refs/tags/$env:TAG"
+          if ($LASTEXITCODE -ne 0) { throw "Not a valid tag name: $env:TAG" }
+          $existing = gh release list --limit 1000 --json tagName --jq '.[].tagName'
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to read the list of releases!' }
+          if ($existing -ccontains $env:TAG) { throw "There already is a release with the tag: $env:TAG" }
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          host: windows
+          target: desktop
+          arch: win64_msvc2022_64
+          cache: true
+
+      - name: Configure
+        run: cmake -S . -B obj -G "Visual Studio 18 2026" -A x64 "-DCMAKE_PREFIX_PATH=$env:QT_ROOT_DIR"
+
+      - name: Build
+        run: cmake --build obj --config Release --parallel
+
+      - name: Install
+        run: |
+          cmake --install obj --config Release --prefix out/x264_launcher
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($file in 'x264_launcher.exe', 'Qt6Core.dll', 'Qt6Gui.dll', 'Qt6Widgets.dll', 'platforms/qwindows.dll', 'msvcp140.dll', 'vcruntime140.dll') {
+            if (-not (Test-Path "out/x264_launcher/$file")) { throw "File is missing: $file" }
+          }
+
+      - name: Test
+        run: |
+          # The program must keep running, waiting for user input, and must have initialized Qt
+          $env:MUTILS_LOGFILE = "$env:RUNNER_TEMP\launcher.log"
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+          $process = Start-Process out/x264_launcher/x264_launcher.exe -ArgumentList '--no-console' -PassThru
+          $exited = $process.WaitForExit(15000)
+          if (-not $exited) { $process.Kill(); $process.WaitForExit() }
+          $log = if (Test-Path $env:MUTILS_LOGFILE) { Get-Content $env:MUTILS_LOGFILE -Raw } else { '' }
+          Write-Host $log
+          if ($exited) { throw "The program has exited unexpectedly (code: $($process.ExitCode))" }
+          if ($log -notmatch 'Library Path:') { throw 'Qt could not be initialized!' }
+
+      - name: Create ZIP file
+        working-directory: out/x264_launcher
+        run: 7z a -tzip -mx=9 ../x264_launcher.zip .
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: x264_launcher
+          path: out/x264_launcher.zip
+          if-no-files-found: error
+
+      - name: Publish release
+        env:
+          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$env:TAG" out/x264_launcher.zip --target "$env:GITHUB_SHA" --title "$env:TAG" --notes "Windows 10/11, 64-Bit. The encoder binaries are not included, please put them into the toolset directory."

@@ -72,12 +72,19 @@ install(TARGETS x264_launcher RUNTIME DESTINATION .)
 install(DIRECTORY res/toolset DESTINATION . PATTERN "*.1st" EXCLUDE)
 install(FILES Copying.txt HISTORY.txt LICENSE.html LICENSE-Qt.txt README.md DESTINATION .)
 
+# Copy the Visual C++ runtime libraries
+if(MSVC)
+	set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION ".")
+	include(InstallRequiredSystemLibraries)
+endif()
+
 # Copy the required Qt libraries and plugins
 if(NOT CMAKE_CROSSCOMPILING)
 	qt_generate_deploy_app_script(
 		TARGET x264_launcher
 		OUTPUT_SCRIPT DEPLOY_SCRIPT
 		NO_TRANSLATIONS
+		NO_COMPILER_RUNTIME
 		NO_UNSUPPORTED_PLATFORM_ERROR
 	)
 	install(CODE "set(QT_DEPLOY_BIN_DIR \".\")\nset(QT_DEPLOY_PLUGINS_DIR \".\")")
