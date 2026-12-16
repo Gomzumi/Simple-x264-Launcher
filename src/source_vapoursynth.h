@@ -42,11 +42,11 @@ public:
 	static const AbstractSourceInfo& getSourceInfo(void);
 
 protected:
-	virtual void checkVersion_init(QList<QRegExp*> &patterns, QStringList &cmdLine);
-	virtual void checkVersion_parseLine(const QString &line, const QList<QRegExp*> &patterns, unsigned int &core, unsigned int &build, bool &modified);
+	virtual void checkVersion_init(QList<MUtils::RegExp*> &patterns, QStringList &cmdLine);
+	virtual void checkVersion_parseLine(const QString &line, const QList<MUtils::RegExp*> &patterns, unsigned int &core, unsigned int &build, bool &modified);
 
-	virtual void checkSourceProperties_init(QList<QRegExp*> &patterns, QStringList &cmdLine);
-	virtual void checkSourceProperties_parseLine(const QString &line, const QList<QRegExp*> &patterns, ClipInfo &clipInfo);
+	virtual void checkSourceProperties_init(QList<MUtils::RegExp*> &patterns, QStringList &cmdLine);
+	virtual void checkSourceProperties_parseLine(const QString &line, const QList<MUtils::RegExp*> &patterns, ClipInfo &clipInfo);
 
 	virtual QString getBinaryPath() const { return getSourceInfo().getBinaryPath(m_sysinfo, m_sysinfo->getCPUFeatures(SysinfoModel::CPUFeatures_X64) && m_sysinfo->getVapourSynth(SysinfoModel::VapourSynth_X64) && (m_preferences->getPrefer64BitSource() || (!m_sysinfo->getVapourSynth(SysinfoModel::VapourSynth_X86)))); }
 	virtual void buildCommandLine(QStringList &cmdLine);

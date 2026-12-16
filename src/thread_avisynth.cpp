@@ -34,6 +34,7 @@
 //MUtils
 #include <MUtils/Global.h>
 #include <MUtils/OSSupport.h>
+#include <MUtils/RegExp.h>
 
 //Const
 static const bool ENABLE_PORTABLE_AVS = true;
@@ -92,7 +93,6 @@ bool AvisynthCheckThread::detect(SysinfoModel *sysinfo)
 	QApplication::setOverrideCursor(QCursor(Qt::WaitCursor));
 
 	connect(&thread, SIGNAL(finished()), &loop, SLOT(quit()));
-	connect(&thread, SIGNAL(terminated()), &loop, SLOT(quit()));
 	
 	thread.start();
 	QTimer::singleShot(30000, &loop, SLOT(quit()));
@@ -227,9 +227,9 @@ bool AvisynthCheckThread::checkAvisynth(QString &basePath, const SysinfoModel *c
 	const QStringList output = runProcess(AVS_CHECK_BINARY(sysinfo, x64), QStringList(), &avisynthExtraPaths);
 
 	//Init regular expressions
-	QRegExp avsLogo("Avisynth\\s+Checker\\s+(x86|x64)");
-	QRegExp avsPath("Avisynth_DLLPath=(.+)");
-	QRegExp avsVers("Avisynth_Version=(\\d+)\\.(\\d+)");
+	MUtils::RegExp avsLogo("Avisynth\\s+Checker\\s+(x86|x64)");
+	MUtils::RegExp avsPath("Avisynth_DLLPath=(.+)");
+	MUtils::RegExp avsVers("Avisynth_Version=(\\d+)\\.(\\d+)");
 	
 	//Check for version info
 	bool avisynthLogo = false;

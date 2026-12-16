@@ -23,7 +23,7 @@
 
 #include "global.h"
 
-#include <QDesktopServices>
+#include <QStandardPaths>
 #include <QDir>
 #include <QSettings>
 
@@ -34,23 +34,23 @@ static const char *KEY_FILTER_IDX = "path/filterIndex";
 static const char *KEY_SOURCE_DIR = "path/directory_openFrom";
 static const char *KEY_OUTPUT_DIR = "path/directory_saveTo";
 
-static void READ_INT(QSettings &settings, const QString &key, int default, int *value)
+static void READ_INT(QSettings &settings, const QString &key, int defaultValue, int *value)
 {
 	bool ok = false;
-	const int temp = settings.value(key, default).toInt(&ok);
-	*value = (ok) ? temp : default;
+	const int temp = settings.value(key, defaultValue).toInt(&ok);
+	*value = (ok) ? temp : defaultValue;
 }
 
 static QString moviesLocation(void)
 {
-	static const QDesktopServices::StandardLocation locations[3] =
+	static const QStandardPaths::StandardLocation locations[3] =
 	{
-		QDesktopServices::MoviesLocation, QDesktopServices::DesktopLocation, QDesktopServices::HomeLocation
+		QStandardPaths::MoviesLocation, QStandardPaths::DesktopLocation, QStandardPaths::HomeLocation
 	};
 
 	for(size_t i = 0; i < 3; i++)
 	{
-		const QString path = QDir::fromNativeSeparators(QDesktopServices::storageLocation(locations[i]));
+		const QString path = QDir::fromNativeSeparators(QStandardPaths::writableLocation(locations[i]));
 		if(!path.isEmpty())
 		{
 			QDir directory(path);

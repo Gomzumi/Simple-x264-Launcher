@@ -26,7 +26,6 @@
 #include "encoder_factory.h"
 #include "model_options.h"
 #include "model_preferences.h"
-#include "resource.h"
 
 //MUtils
 #include <MUtils/Sound.h>
@@ -105,7 +104,7 @@ QVariant JobListModel::headerData(int section, Qt::Orientation orientation, int 
 
 QModelIndex JobListModel::index(int row, int column, const QModelIndex &parent) const
 {
-	return createIndex(row, column, NULL);
+	return createIndex(row, column);
 }
 
 QModelIndex JobListModel::parent(const QModelIndex &index) const
@@ -172,7 +171,7 @@ QVariant JobListModel::data(const QModelIndex &index, int role) const
 				}
 				break;
 			case 2:
-				return QString().sprintf("%d%%", m_progress.value(m_jobs.at(index.row())));
+				return QString::asprintf("%d%%", m_progress.value(m_jobs.at(index.row())));
 				break;
 			case 3:
 				return m_details.value(m_jobs.at(index.row()));
@@ -247,7 +246,7 @@ QModelIndex JobListModel::insertJob(EncodeThread *thread)
 	}
 	
 	const AbstractEncoderInfo &encoderInfo = EncoderFactory::getEncoderInfo(thread->options()->encType());
-	const QStringList encoderNameParts = encoderInfo.getName().simplified().split(' ', QString::SkipEmptyParts);
+	const QStringList encoderNameParts = encoderInfo.getName().simplified().split(' ', Qt::SkipEmptyParts);
 	QString config = encoderNameParts.isEmpty() ? encoderInfo.getName() : encoderNameParts.first();
 	switch(encoderInfo.rcModeToType(thread->options()->rcMode()))
 	{
@@ -298,7 +297,7 @@ QModelIndex JobListModel::insertJob(EncodeThread *thread)
 	connect(thread, SIGNAL(messageLogged(QUuid, qint64, QString)), logFile, SLOT(addLogMessage(QUuid, qint64,  QString)), Qt::QueuedConnection);
 	connect(thread, SIGNAL(detailsChanged(QUuid, QString)), this, SLOT(updateDetails(QUuid, QString)), Qt::QueuedConnection);
 	
-	return createIndex(m_jobs.count() - 1, 0, NULL);
+	return createIndex(m_jobs.count() - 1, 0);
 }
 
 bool JobListModel::startJob(const QModelIndex &index)
@@ -411,14 +410,14 @@ bool JobListModel::moveJob(const QModelIndex &index, const int &direction)
 		if((direction == MOVE_UP) && (index.row() > 0))
 		{
 			beginMoveRows(QModelIndex(), index.row(), index.row(), QModelIndex(), index.row() - 1);
-			m_jobs.swap(index.row(), index.row() - 1);
+			m_jobs.swapItemsAt(index.row(), index.row() - 1);
 			endMoveRows();
 			return true;
 		}
 		if((direction == MOVE_DOWN) && (index.row() < m_jobs.size() - 1))
 		{
 			beginMoveRows(QModelIndex(), index.row(), index.row(), QModelIndex(), index.row() + 2);
-			m_jobs.swap(index.row(), index.row() + 1);
+			m_jobs.swapItemsAt(index.row(), index.row() + 1);
 			endMoveRows();
 			return true;
 		}
@@ -574,7 +573,7 @@ size_t JobListModel::saveQueuedJobs(void)
 		{
 			if(const EncodeThread *thread = m_threads.value(*iter))
 			{
-				settings.beginGroup(QString().sprintf(JOB_TEMPLATE, jobCounter++));
+				settings.beginGroup(QString::asprintf(JOB_TEMPLATE, jobCounter++));
 				settings.setValue(KEY_SOURCE_FILE, thread->sourceFileName());
 				settings.setValue(KEY_OUTPUT_FILE, thread->outputFileName());
 
@@ -609,7 +608,7 @@ size_t JobListModel::loadQueuedJobs(const SysinfoModel *sysinfo)
 	const QStringList groups = settings.childGroups();
 	for(size_t i = 0; i < jobCounter; i++)
 	{
-		if(!groups.contains(QString().sprintf(JOB_TEMPLATE, i)))
+		if(!groups.contains(QString::asprintf(JOB_TEMPLATE, i)))
 		{
 			return 0;
 		}
@@ -618,7 +617,7 @@ size_t JobListModel::loadQueuedJobs(const SysinfoModel *sysinfo)
 	size_t jobsCreated = 0;
 	for(size_t i = 0; i < jobCounter; i++)
 	{
-		settings.beginGroup(QString().sprintf(JOB_TEMPLATE, i));
+		settings.beginGroup(QString::asprintf(JOB_TEMPLATE, i));
 		const QString sourceFileName = settings.value(KEY_SOURCE_FILE, QString()).toString().trimmed();
 		const QString outputFileName = settings.value(KEY_OUTPUT_FILE, QString()).toString().trimmed();
 

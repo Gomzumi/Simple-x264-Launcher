@@ -26,6 +26,7 @@
 #include <QMutex>
 #include <QStringList>
 #include <QHash>
+#include <MUtils/RegExp.h>
 
 class OptionsModel;
 class SysinfoModel;
@@ -33,7 +34,7 @@ class PreferencesModel;
 class JobObject;
 class QProcess;
 class QSemaphore;
-enum JobStatus;
+#include "model_status.h"
 
 // ------------------------------------------------------------
 // Base Class
@@ -68,8 +69,8 @@ protected:
 	virtual QHash<QString, QString> getExtraEnv(void) const { return QHash<QString, QString>(); }
 	virtual QStringList getExtraPaths(void) const { return QStringList(); }
 
-	virtual void checkVersion_init(QList<QRegExp*> &patterns, QStringList &cmdLine) = 0;
-	virtual void checkVersion_parseLine(const QString &line, const QList<QRegExp*> &patterns, unsigned int &core, unsigned int &build, bool &modified) = 0;
+	virtual void checkVersion_init(QList<MUtils::RegExp*> &patterns, QStringList &cmdLine) = 0;
+	virtual void checkVersion_parseLine(const QString &line, const QList<MUtils::RegExp*> &patterns, unsigned int &core, unsigned int &build, bool &modified) = 0;
 	virtual bool checkVersion_succeeded(const int &exitCode);
 
 	void log(const QString &text) { emit messageLogged(text); }

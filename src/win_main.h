@@ -40,7 +40,7 @@ class QModelIndex;
 class QLabel;
 class QSystemTrayIcon;
 class IPCThread_Recv;
-enum JobStatus;
+#include "model_status.h"
 
 namespace Ui
 {

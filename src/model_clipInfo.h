@@ -22,7 +22,7 @@
 #pragma once
 
 #include <qglobal.h>
-template <class T1, class T2> struct QPair;
+#include <QPair>
 
 class ClipInfo
 {

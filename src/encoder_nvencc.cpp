@@ -36,7 +36,7 @@
 //Qt
 #include <QStringList>
 #include <QDir>
-#include <QRegExp>
+#include <MUtils/RegExp.h>
 #include <QPair>
 
 //x265 version info
@@ -82,7 +82,7 @@ while(0)
 			last_progress = progress; \
 		} \
 	} \
-	setDetails(tr("[%1] %2, est. file size %3").arg(QString().sprintf("%.1f%%", 100.0 * progress), line.mid(offset).trimmed(), sizeToString(qRound64(size_estimate)))); \
+	setDetails(tr("[%1] %2, est. file size %3").arg(QString::asprintf("%.1f%%", 100.0 * progress), line.mid(offset).trimmed(), sizeToString(qRound64(size_estimate)))); \
 } \
 while(0)
 
@@ -283,13 +283,13 @@ QString NVEncEncoder::getName(void) const
 // Check Version
 // ------------------------------------------------------------
 
-void NVEncEncoder::checkVersion_init(QList<QRegExp*> &patterns, QStringList &cmdLine)
+void NVEncEncoder::checkVersion_init(QList<MUtils::RegExp*> &patterns, QStringList &cmdLine)
 {
 	cmdLine << "--version";
-	patterns << new QRegExp("\\bNVEncC\\s+\\(x\\d+\\)\\s+(\\d)\\.(\\d+)\\s+\\(r(\\d+)\\)", Qt::CaseInsensitive);
+	patterns << new MUtils::RegExp("\\bNVEncC\\s+\\(x\\d+\\)\\s+(\\d)\\.(\\d+)\\s+\\(r(\\d+)\\)", Qt::CaseInsensitive);
 }
 
-void NVEncEncoder::checkVersion_parseLine(const QString &line, const QList<QRegExp*> &patterns, unsigned int &core, unsigned int &build, bool &modified)
+void NVEncEncoder::checkVersion_parseLine(const QString &line, const QList<MUtils::RegExp*> &patterns, unsigned int &core, unsigned int &build, bool &modified)
 {
 	if(patterns[0]->lastIndexIn(line) >= 0)
 	{
@@ -422,15 +422,15 @@ void NVEncEncoder::buildCommandLine(QStringList &cmdLine, const bool &usePipe, c
 	}
 }
 
-void NVEncEncoder::runEncodingPass_init(QList<QRegExp*> &patterns)
+void NVEncEncoder::runEncodingPass_init(QList<MUtils::RegExp*> &patterns)
 {
-	patterns << new QRegExp("\\[(\\d+)\\.(\\d+)%\\].+frames", Qt::CaseInsensitive);
-	patterns << new QRegExp("^(\\d+) frames:", Qt::CaseInsensitive);
-	patterns << new QRegExp("Selected\\s+codec\\s+is\\s+not\\s+supported", Qt::CaseInsensitive);
-	patterns << new QRegExp("nvEncodeAPI.dll\\s+does\\s+not\\s+exists\\s+in\\s+your\\s+system", Qt::CaseInsensitive);
+	patterns << new MUtils::RegExp("\\[(\\d+)\\.(\\d+)%\\].+frames", Qt::CaseInsensitive);
+	patterns << new MUtils::RegExp("^(\\d+) frames:", Qt::CaseInsensitive);
+	patterns << new MUtils::RegExp("Selected\\s+codec\\s+is\\s+not\\s+supported", Qt::CaseInsensitive);
+	patterns << new MUtils::RegExp("nvEncodeAPI.dll\\s+does\\s+not\\s+exists\\s+in\\s+your\\s+system", Qt::CaseInsensitive);
 }
 
-void NVEncEncoder::runEncodingPass_parseLine(const QString &line, const QList<QRegExp*> &patterns, const ClipInfo &clipInfo, const int &pass, double &last_progress, double &size_estimate)
+void NVEncEncoder::runEncodingPass_parseLine(const QString &line, const QList<MUtils::RegExp*> &patterns, const ClipInfo &clipInfo, const int &pass, double &last_progress, double &size_estimate)
 {
 	int offset = -1;
 	if((offset = patterns[0]->lastIndexIn(line)) >= 0)

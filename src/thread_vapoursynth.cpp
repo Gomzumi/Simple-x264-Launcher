@@ -23,6 +23,7 @@
 
 //Mutils
 #include <MUtils/OSSupport.h>
+#include <MUtils/RegExp.h>
 #include <MUtils/Registry.h>
 
 //Qt
@@ -31,7 +32,6 @@
 #include <QApplication>
 #include <QDir>
 #include <QHash>
-#include <QAbstractFileEngine.h>
 
 //Internal
 #include "global.h"
@@ -88,7 +88,6 @@ bool VapourSynthCheckThread::detect(SysinfoModel* sysinfo)
 	QApplication::setOverrideCursor(QCursor(Qt::WaitCursor));
 
 	connect(&thread, SIGNAL(finished()), &loop, SLOT(quit()));
-	connect(&thread, SIGNAL(terminated()), &loop, SLOT(quit()));
 
 	thread.start();
 	QTimer::singleShot(30000, &loop, SLOT(quit()));
@@ -237,7 +236,7 @@ int VapourSynthCheckThread::threadMain(void)
 								if ((!vpsDllInfo.contains(vpsArch)) || (!vpsExeInfo.contains(vpsArch)))
 								{
 									vpsExeInfo.insert(vpsArch, vpsRegExeInfo);
-									vpsDllInfo.insert(vpsArch, vpsRegExeInfo.absoluteDir().absoluteFilePath(VPS_DLL_NAME)); /*derive VSScript.dll path from VapourSynth.DLL path!*/
+									vpsDllInfo.insert(vpsArch, QFileInfo(vpsRegExeInfo.absoluteDir().absoluteFilePath(VPS_DLL_NAME))); /*derive VSScript.dll path from VapourSynth.DLL path!*/
 								}
 							}
 						}
@@ -265,10 +264,10 @@ int VapourSynthCheckThread::threadMain(void)
 			{
 				m_vpsExePath[i].reset(vpsExeFile);
 				m_vpsDllPath[i].reset(vpsDllFile);
-				if (checkVapourSynth(m_vpsExePath[i]->fileEngine()->fileName(QAbstractFileEngine::CanonicalName)))
+				if (checkVapourSynth(QFileInfo(*m_vpsExePath[i]).canonicalFilePath()))
 				{
 					qDebug("VapourSynth %u-Bit edition found!", VPS_BITNESS(i));
-					m_vpsPath[i] = m_vpsExePath[i]->fileEngine()->fileName(QAbstractFileEngine::CanonicalPathName);
+					m_vpsPath[i] = QFileInfo(*m_vpsExePath[i]).canonicalPath();
 					flags |= VPS_BIT_FLAG[i];
 				}
 				else
@@ -328,7 +327,7 @@ bool VapourSynthCheckThread::isVapourSynthComplete(const QFileInfo& vpsDllInfo, 
 		vpsDllFile = new QFile(vpsDllInfo.canonicalFilePath());
 		if(vpsExeFile->open(QIODevice::ReadOnly) && vpsDllFile->open(QIODevice::ReadOnly))
 		{
-			complete = MUtils::OS::is_executable_file(vpsExeFile->fileEngine()->fileName(QAbstractFileEngine::CanonicalName));
+			complete = MUtils::OS::is_executable_file(QFileInfo(*vpsExeFile).canonicalFilePath());
 		}
 	}
 
@@ -347,7 +346,7 @@ bool VapourSynthCheckThread::checkVapourSynth(const QString &vspipePath)
 	const QStringList output = runProcess(vspipePath, QStringList() << "--version");
 
 	//Init regular expressions
-	QRegExp vpsLogo("VapourSynth\\s+Video\\s+Processing\\s+Library");
+	MUtils::RegExp vpsLogo("VapourSynth\\s+Video\\s+Processing\\s+Library");
 
 	//Check for version info
 	bool vapoursynthLogo = false;

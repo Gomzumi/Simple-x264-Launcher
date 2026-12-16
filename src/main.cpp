@@ -36,7 +36,7 @@
 //Qt includes
 #include <QApplication>
 #include <QDate>
-#include <QPlastiqueStyle>
+#include <QStyleFactory>
 #include <QFile>
 #include <QTextStream>
 
@@ -148,7 +148,7 @@ static int simple_x264_main(int &argc, char **argv)
 	qDebug(" Number of CPU's  :  %d\n", cpuFeatures.count);
 
 	//Initialize Qt
-	QScopedPointer<QApplication> application(MUtils::Startup::create_qt(argc, argv, QLatin1String("Simple x264 Launcher"), QLatin1String("LoRd_MuldeR"), QLatin1String("muldersoft.com"), false));
+	QScopedPointer<QApplication> application(MUtils::Startup::create_qt(argc, argv, QLatin1String("Simple x264 Launcher"), QLatin1String("LoRd_MuldeR"), QLatin1String("muldersoft.com")));
 	if(application.isNull())
 	{
 		return EXIT_FAILURE;
@@ -156,7 +156,7 @@ static int simple_x264_main(int &argc, char **argv)
 
 	//Initialize application
 	application->setWindowIcon(QIcon(":/icons/movie.ico"));
-	application->setApplicationVersion(QString().sprintf("%d.%02d.%04d", x264_version_major(), x264_version_minor(), x264_version_build())); 
+	application->setApplicationVersion(QString::asprintf("%d.%02d.%04d", x264_version_major(), x264_version_minor(), x264_version_build())); 
 
 	//Initialize the IPC handler class
 	QScopedPointer<MUtils::IPCChannel> ipcChannel(new MUtils::IPCChannel("simple-x264-launcher", x264_version_build(), "instance"));
@@ -174,7 +174,7 @@ static int simple_x264_main(int &argc, char **argv)
 	//Set style
 	if(!arguments.contains(CLI_PARAM_NO_GUI_STYLE))
 	{
-		qApp->setStyle(new QPlastiqueStyle());
+		qApp->setStyle(QStyleFactory::create(QLatin1String("Fusion")));
 	}
 	if (arguments.contains(CLI_PARAM_DARK_GUI_MODE))
 	{

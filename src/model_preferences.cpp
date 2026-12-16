@@ -24,7 +24,6 @@
 #include "global.h"
 
 #include <QSettings>
-#include <QDesktopServices>
 #include <QMouseEvent>
 #include <QMessageBox>
 

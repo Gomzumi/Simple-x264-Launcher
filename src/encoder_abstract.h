@@ -24,9 +24,8 @@
 #include "tool_abstract.h"
 #include "model_options.h"
 
-class QRegExp;
-template<class T> class QList;
-template <class T1, class T2> struct QPair;
+#include <QList>
+#include <QPair>
 class AbstractSource;
 class ClipInfo;
 
@@ -86,8 +85,8 @@ public:
 protected:
 	virtual void buildCommandLine(QStringList &cmdLine, const bool &usePipe, const ClipInfo &clipInfo, const QString &indexFile, const int &pass, const QString &passLogFile) = 0;
 
-	virtual void runEncodingPass_init(QList<QRegExp*> &patterns) = 0;
-	virtual void runEncodingPass_parseLine(const QString &line, const QList<QRegExp*> &patterns, const ClipInfo &clipInfo, const int &pass, double &last_progress, double &size_estimate) = 0;
+	virtual void runEncodingPass_init(QList<MUtils::RegExp*> &patterns) = 0;
+	virtual void runEncodingPass_parseLine(const QString &line, const QList<MUtils::RegExp*> &patterns, const ClipInfo &clipInfo, const int &pass, double &last_progress, double &size_estimate) = 0;
 
 	static double estimateSize(const QString &fileName, const double &progress);
 	static QString sizeToString(qint64 size);

@@ -36,7 +36,7 @@
 //Qt
 #include <QStringList>
 #include <QDir>
-#include <QRegExp>
+#include <MUtils/RegExp.h>
 #include <QPair>
 
 //x264 version info
@@ -225,14 +225,14 @@ QString X264Encoder::getName(void) const
 // Check Version
 // ------------------------------------------------------------
 
-void X264Encoder::checkVersion_init(QList<QRegExp*> &patterns, QStringList &cmdLine)
+void X264Encoder::checkVersion_init(QList<MUtils::RegExp*> &patterns, QStringList &cmdLine)
 {
 	cmdLine << "--version";
-	patterns << new QRegExp("\\bx264\\s+(\\d)\\.(\\d+)\\.(\\d+)\\s+([a-f0-9]{7})", Qt::CaseInsensitive);
-	patterns << new QRegExp("\\bx264\\s+(\\d)\\.(\\d+)\\.(\\d+)", Qt::CaseInsensitive);
+	patterns << new MUtils::RegExp("\\bx264\\s+(\\d)\\.(\\d+)\\.(\\d+)\\s+([a-f0-9]{7})", Qt::CaseInsensitive);
+	patterns << new MUtils::RegExp("\\bx264\\s+(\\d)\\.(\\d+)\\.(\\d+)", Qt::CaseInsensitive);
 }
 
-void X264Encoder::checkVersion_parseLine(const QString &line, const QList<QRegExp*> &patterns, unsigned int &core, unsigned int &build, bool &modified)
+void X264Encoder::checkVersion_parseLine(const QString &line, const QList<MUtils::RegExp*> &patterns, unsigned int &core, unsigned int &build, bool &modified)
 {
 	if(patterns[0]->lastIndexIn(line) >= 0)
 	{
@@ -401,15 +401,15 @@ void X264Encoder::buildCommandLine(QStringList &cmdLine, const bool &usePipe, co
 	}
 }
 
-void X264Encoder::runEncodingPass_init(QList<QRegExp*> &patterns)
+void X264Encoder::runEncodingPass_init(QList<MUtils::RegExp*> &patterns)
 {
-	patterns << new QRegExp("\\[(\\d+)\\.(\\d+)%\\].+frames");
-	patterns << new QRegExp("indexing.+\\[(\\d+)\\.(\\d+)%\\]");
-	patterns << new QRegExp("^(\\d+) frames:");
-	patterns << new QRegExp("\\[\\s*(\\d+)\\.(\\d+)%\\]\\s+(\\d+)/(\\d+)\\s(\\d+).(\\d+)\\s(\\d+).(\\d+)\\s+(\\d+):(\\d+):(\\d+)\\s+(\\d+):(\\d+):(\\d+)"); //regExpModified
+	patterns << new MUtils::RegExp("\\[(\\d+)\\.(\\d+)%\\].+frames");
+	patterns << new MUtils::RegExp("indexing.+\\[(\\d+)\\.(\\d+)%\\]");
+	patterns << new MUtils::RegExp("^(\\d+) frames:");
+	patterns << new MUtils::RegExp("\\[\\s*(\\d+)\\.(\\d+)%\\]\\s+(\\d+)/(\\d+)\\s(\\d+).(\\d+)\\s(\\d+).(\\d+)\\s+(\\d+):(\\d+):(\\d+)\\s+(\\d+):(\\d+):(\\d+)"); //regExpModified
 }
 
-void X264Encoder::runEncodingPass_parseLine(const QString &line, const QList<QRegExp*> &patterns, const ClipInfo &clipInfo, const int &pass, double &last_progress, double &size_estimate)
+void X264Encoder::runEncodingPass_parseLine(const QString &line, const QList<MUtils::RegExp*> &patterns, const ClipInfo &clipInfo, const int &pass, double &last_progress, double &size_estimate)
 {
 	int offset = -1;
 	if((offset = patterns[0]->lastIndexIn(line)) >= 0)

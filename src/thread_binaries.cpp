@@ -65,7 +65,6 @@ bool BinariesCheckThread::check(const SysinfoModel *const sysinfo, QString *cons
 	QApplication::setOverrideCursor(QCursor(Qt::WaitCursor));
 
 	connect(&thread, SIGNAL(finished()),   &loop, SLOT(quit()));
-	connect(&thread, SIGNAL(terminated()), &loop, SLOT(quit()));
 	
 	thread.start();
 	QTimer::singleShot(30000, &loop, SLOT(quit()));

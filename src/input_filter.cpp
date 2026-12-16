@@ -85,7 +85,7 @@ bool InputEventFilter::eventFilter(QObject *obj, QEvent *event)
 
 bool InputEventFilter::eventFilter(QKeyEvent *keyEvent)
 {
-	const int keyCode = keyEvent->key() | keyEvent->modifiers();
+	const int keyCode = keyEvent->keyCombination().toCombined();
 	if(m_keyMapping->contains(keyCode))
 	{
 		emit keyPressed(m_keyMapping->value(keyCode));

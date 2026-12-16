@@ -27,7 +27,7 @@
 
 //Forward declarations
 class QString;
-class QStringList;
+#include <QStringList>
 class QDate;
 class QTime;
 class QIcon;

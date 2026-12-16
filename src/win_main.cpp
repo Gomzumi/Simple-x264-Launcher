@@ -20,7 +20,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "win_main.h"
-#include "UIC_win_main.h"
+#include "ui_win_main.h"
 
 //Internal
 #include "global.h"
@@ -41,7 +41,6 @@
 #include "win_addJob.h"
 #include "win_about.h"
 #include "win_preferences.h"
-#include "resource.h"
 
 //MUtils
 #include <MUtils/OSSupport.h>
@@ -57,6 +56,7 @@
 #include <QDate>
 #include <QTimer>
 #include <QCloseEvent>
+#include <QMimeData>
 #include <QMessageBox>
 #include <QDesktopServices>
 #include <QUrl>
@@ -71,7 +71,7 @@
 #include <QSystemTrayIcon>
 #include <QMovie>
 #include <QTextDocument>
-#include <ctime>
+#include <QRandomGenerator>
 
 //Constants
 static const char *tpl_last   = "<LAST_USED>";
@@ -166,17 +166,17 @@ MainWindow::MainWindow(const MUtils::CPUFetaures::cpu_info_t &cpuFeatures, MUtil
 	
 	//Setup view
 	ui->jobsView->horizontalHeader()->setSectionHidden(3, true);
-	ui->jobsView->horizontalHeader()->setResizeMode(0, QHeaderView::Stretch);
-	ui->jobsView->horizontalHeader()->setResizeMode(1, QHeaderView::ResizeToContents);
-	ui->jobsView->horizontalHeader()->setResizeMode(2, QHeaderView::ResizeToContents);
+	ui->jobsView->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
+	ui->jobsView->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
+	ui->jobsView->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
 	ui->jobsView->horizontalHeader()->setMinimumSectionSize(96);
-	ui->jobsView->verticalHeader()->setResizeMode(QHeaderView::ResizeToContents);
+	ui->jobsView->verticalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
 	connect(ui->jobsView->selectionModel(), SIGNAL(currentChanged(QModelIndex, QModelIndex)), this, SLOT(jobSelected(QModelIndex, QModelIndex)));
 
 	//Setup key listener
 	m_inputFilter_jobList.reset(new InputEventFilter(ui->jobsView));
-	m_inputFilter_jobList->addKeyFilter(Qt::ControlModifier | Qt::Key_Up,   1);
-	m_inputFilter_jobList->addKeyFilter(Qt::ControlModifier | Qt::Key_Down, 2);
+	m_inputFilter_jobList->addKeyFilter((Qt::ControlModifier | Qt::Key_Up).toCombined(),   1);
+	m_inputFilter_jobList->addKeyFilter((Qt::ControlModifier | Qt::Key_Down).toCombined(), 2);
 	connect(m_inputFilter_jobList.data(), SIGNAL(keyPressed(int)), this, SLOT(jobListKeyPressed(int)));
 	
 	//Setup mouse listener
@@ -375,7 +375,7 @@ void MainWindow::cleanupActionTriggered(void)
 	if (sender)
 	{
 		const QVariant data = sender->data();
-		if (data.isValid() && (data.type() == QVariant::Bool))
+		if (data.isValid() && (data.typeId() == QMetaType::Bool))
 		{
 			const bool mode = data.toBool();
 			const int rows = m_jobList->rowCount(QModelIndex());
@@ -420,7 +420,7 @@ void MainWindow::postOpActionTriggered(void)
 	if (sender)
 	{
 		const QVariant data = sender->data();
-		if (data.isValid() && (data.type() == QVariant::Int))
+		if (data.isValid() && (data.typeId() == QMetaType::Int))
 		{
 			const postOp_t mode = (postOp_t)data.toInt();
 			if ((mode >= POST_OP_DONOTHING) && (mode <= POST_OP_HIBERNATE))
@@ -691,7 +691,7 @@ void MainWindow::showWebLink(void)
 	{
 		if(QAction *action = dynamic_cast<QAction*>(obj))
 		{
-			if(action->data().type() == QVariant::Url)
+			if(action->data().typeId() == QMetaType::QUrl)
 			{
 				QDesktopServices::openUrl(action->data().toUrl());
 			}
@@ -886,7 +886,7 @@ void MainWindow::init(void)
 	QString failedPath;
 	if(!BinariesCheckThread::check(m_sysinfo.data(), &failedPath))
 	{
-		QMessageBox::critical(this, tr("Invalid File!"), tr("<nobr>At least one tool is missing or is not a valid Win32/Win64 binary:</nobr><br><tt>%1</tt><br><br><nobr>Please re-install the program in order to fix the problem!</nobr>").replace("-", "&minus;").arg(Qt::escape(QDir::toNativeSeparators(failedPath))));
+		QMessageBox::critical(this, tr("Invalid File!"), tr("<nobr>At least one tool is missing or is not a valid Win32/Win64 binary:</nobr><br><tt>%1</tt><br><br><nobr>Please re-install the program in order to fix the problem!</nobr>").replace("-", "&minus;").arg(QDir::toNativeSeparators(failedPath).toHtmlEscaped()));
 		qFatal("At least one tool is missing or is not a valid Win32/Win64 binary. Program will exit now!");
 	}
 	qDebug(" ");
@@ -915,8 +915,8 @@ void MainWindow::init(void)
 	//Pre-release popup
 	if(x264_is_prerelease())
 	{
-		qsrand(time(NULL)); int rnd = qrand() % 3;
-		int val = QMessageBox::information(this, tr("Pre-Release Version"), tr("Note: This is a pre-release version. Please do NOT use for production!<br>Click the button #%1 in order to continue...<br><br>(There will be no such message box in the final version of this application)").arg(QString::number(rnd + 1)), tr("(1)"), tr("(2)"), tr("(3)"), qrand() % 3);
+		const int rnd = QRandomGenerator::global()->bounded(3);
+		int val = QMessageBox::information(this, tr("Pre-Release Version"), tr("Note: This is a pre-release version. Please do NOT use for production!<br>Click the button #%1 in order to continue...<br><br>(There will be no such message box in the final version of this application)").arg(QString::number(rnd + 1)), tr("(1)"), tr("(2)"), tr("(3)"), QRandomGenerator::global()->bounded(3));
 		if(rnd != val) INIT_ERROR_EXIT();
 	}
 
@@ -1662,7 +1662,7 @@ bool MainWindow::parseCommandLineArgs(void)
 	{
 		foreach(const QString &options, args.values(CLI_PARAM_ADD_JOB))
 		{
-			const QStringList optionValues = options.split('|', QString::SkipEmptyParts);
+			const QStringList optionValues = options.split('|', Qt::SkipEmptyParts);
 			if(optionValues.count() == 3)
 			{
 				handleCommand(IPC_OPCODE_ADD_JOB, optionValues, flags);

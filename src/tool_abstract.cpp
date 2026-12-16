@@ -87,14 +87,17 @@ unsigned int AbstractTool::checkVersion(bool &modified)
 	}
 
 	QProcess process;
-	QList<QRegExp*> patterns;
+	QList<MUtils::RegExp*> patterns;
 	QStringList cmdLine;
 
 	//Init encoder-specific values
 	checkVersion_init(patterns, cmdLine);
 
+	const QStringList extraPaths = getExtraPaths();
+	const QHash<QString, QString> extraEnv = getExtraEnv();
+
 	log("Creating process:");
-	if(!startProcess(process, getBinaryPath(), cmdLine, true, &getExtraPaths(), &getExtraEnv()))
+	if(!startProcess(process, getBinaryPath(), cmdLine, true, &extraPaths, &extraEnv))
 	{
 		return false;
 	}
@@ -142,7 +145,7 @@ unsigned int AbstractTool::checkVersion(bool &modified)
 
 	while(!patterns.isEmpty())
 	{
-		QRegExp *pattern = patterns.takeFirst();
+		MUtils::RegExp *pattern = patterns.takeFirst();
 		MUTILS_DELETE(pattern);
 	}
 

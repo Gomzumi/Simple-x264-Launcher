@@ -37,7 +37,6 @@
 //Qt
 #include <QProcess>
 #include <QDir>
-#include <QTextCodec>
 #include <QSemaphore>
 #include <QDate>
 #include <QTime>
@@ -79,13 +78,16 @@ bool AbstractEncoder::runEncodingPass(AbstractSource* pipedSource, const QString
 	QStringList cmdLine_Encode;
 	buildCommandLine(cmdLine_Encode, (pipedSource != NULL), clipInfo, m_indexFile, pass, passLogFile);
 
+	const QStringList extraPaths = getExtraPaths();
+	const QHash<QString, QString> extraEnv = getExtraEnv();
+
 	log("Creating encoder process:");
-	if(!startProcess(processEncode, getBinaryPath(), cmdLine_Encode, true, &getExtraPaths(), &getExtraEnv()))
+	if(!startProcess(processEncode, getBinaryPath(), cmdLine_Encode, true, &extraPaths, &extraEnv))
 	{
 		return false;
 	}
 
-	QList<QRegExp*> patterns;
+	QList<MUtils::RegExp*> patterns;
 	runEncodingPass_init(patterns);
 	
 	double last_progress = 0.0;
@@ -197,7 +199,7 @@ bool AbstractEncoder::runEncodingPass(AbstractSource* pipedSource, const QString
 
 	while(!patterns.isEmpty())
 	{
-		QRegExp *pattern = patterns.takeFirst();
+		MUtils::RegExp *pattern = patterns.takeFirst();
 		MUTILS_DELETE(pattern);
 	}
 
@@ -267,23 +269,23 @@ double AbstractEncoder::estimateSize(const QString &fileName, const double &prog
 
 QString AbstractEncoder::sizeToString(qint64 size)
 {
-	static char *prefix[5] = {"Byte", "KB", "MB", "GB", "TB"};
+	static const char *const prefix[5] = {"Byte", "KB", "MB", "GB", "TB"};
 
-	if(size > 1024I64)
+	if(size > 1024LL)
 	{
 		qint64 estimatedSize = size;
-		qint64 remainderSize = 0I64;
+		qint64 remainderSize = 0LL;
 
 		int prefixIdx = 0;
-		while((estimatedSize > 1024I64) && (prefixIdx < 4))
+		while((estimatedSize > 1024LL) && (prefixIdx < 4))
 		{
-			remainderSize = estimatedSize % 1024I64;
-			estimatedSize = estimatedSize / 1024I64;
+			remainderSize = estimatedSize % 1024LL;
+			estimatedSize = estimatedSize / 1024LL;
 			prefixIdx++;
 		}
 			
 		double value = static_cast<double>(estimatedSize) + (static_cast<double>(remainderSize) / 1024.0);
-		return QString().sprintf((value < 10.0) ? "%.2f %s" : "%.1f %s", value, prefix[prefixIdx]);
+		return QString::asprintf((value < 10.0) ? "%.2f %s" : "%.1f %s", value, prefix[prefixIdx]);
 	}
 
 	return tr("N/A");

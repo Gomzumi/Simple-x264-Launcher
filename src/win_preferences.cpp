@@ -20,7 +20,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "win_preferences.h"
-#include "UIC_win_preferences.h"
+#include "ui_win_preferences.h"
 
 //Internal
 #include "global.h"
@@ -32,7 +32,6 @@
 
 //Qt
 #include <QSettings>
-#include <QDesktopServices>
 #include <QMouseEvent>
 #include <QMessageBox>
 
@@ -142,12 +141,15 @@ void PreferencesDialog::emulateMouseEvent(QObject *object, QEvent *event, QWidge
 	{
 		if(QMouseEvent *mouseEvent = dynamic_cast<QMouseEvent*>(event))
 		{
+			const QPoint pos = (qApp->widgetAt(mouseEvent->globalPosition().toPoint()) == source) ? QPoint(1, 1) : QPoint(-1, -1);
 			qApp->postEvent(target, new QMouseEvent
 			(
 				event->type(),
-				(qApp->widgetAt(mouseEvent->globalPos()) == source) ? QPoint(1, 1) : QPoint(INT_MAX, INT_MAX),
+				QPointF(pos),
+				QPointF(target->mapToGlobal(pos)),
 				Qt::LeftButton,
-				0, 0
+				(event->type() == QEvent::MouseButtonPress) ? Qt::LeftButton : Qt::NoButton,
+				Qt::NoModifier
 			));
 		}
 	}

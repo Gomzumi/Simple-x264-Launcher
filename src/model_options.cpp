@@ -29,7 +29,6 @@
 #include <MUtils/Global.h>
 
 //Qt
-#include <QDesktopServices>
 #include <QSettings>
 #include <QStringList>
 #include <QApplication>

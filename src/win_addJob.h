@@ -57,7 +57,7 @@ public:
 	static QString generateOutputFileName(const QString &sourceFilePath, const QString &destinationDirectory, const int filterIndex, const bool saveToSourceDir);
 	static int getFilterIdx(const QString &fileExt);
 	static QString getFilterExt(const int filterIndex);
-	static QString AddJobDialog::getFilterStr(const int filterIndex);
+	static QString getFilterStr(const int filterIndex);
 	static QString getFilterLst(void);
 	static QString getInputFilterLst(void);
 

@@ -55,8 +55,8 @@ private:
 	QString m_vpsPath[2];
 
 	static QMutex m_vpsLock;
-	static QScopedPointer<QFile> VapourSynthCheckThread::m_vpsExePath[2];
-	static QScopedPointer<QFile> VapourSynthCheckThread::m_vpsDllPath[2];
+	static QScopedPointer<QFile> m_vpsExePath[2];
+	static QScopedPointer<QFile> m_vpsDllPath[2];
 	
 	//Entry point
 	virtual void run(void);

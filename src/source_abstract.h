@@ -25,8 +25,7 @@
 #include "model_options.h"
 #include "model_clipInfo.h"
 
-class QRegExp;
-template<class T> class QList;
+#include <QList>
 class QProcess;
 
 class AbstractSourceInfo
@@ -52,8 +51,8 @@ public:
 protected:
 	virtual QHash<QString, QString> getExtraEnv(void) const;
 
-	virtual void checkSourceProperties_init(QList<QRegExp*> &patterns, QStringList &cmdLine) = 0;
-	virtual void checkSourceProperties_parseLine(const QString &line, const QList<QRegExp*> &patterns, ClipInfo &clipInfo) = 0;
+	virtual void checkSourceProperties_init(QList<MUtils::RegExp*> &patterns, QStringList &cmdLine) = 0;
+	virtual void checkSourceProperties_parseLine(const QString &line, const QList<MUtils::RegExp*> &patterns, ClipInfo &clipInfo) = 0;
 	
 	virtual void buildCommandLine(QStringList &cmdLine) = 0;
 

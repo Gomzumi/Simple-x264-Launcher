@@ -40,7 +40,6 @@
 #include <time.h>
 
 //VLD
-#include <vld.h>
 
 //Version
 #define ENABLE_X264_VERSION_INCLUDE
@@ -58,17 +57,15 @@
 #include <QMap>
 #include <QDate>
 #include <QIcon>
-#include <QPlastiqueStyle>
 #include <QImageReader>
 #include <QSharedMemory>
 #include <QSysInfo>
 #include <QStringList>
 #include <QSystemSemaphore>
-#include <QDesktopServices>
+#include <QStandardPaths>
 #include <QMutex>
-#include <QTextCodec>
 #include <QLibrary>
-#include <QRegExp>
+#include <MUtils/RegExp.h>
 #include <QResource>
 #include <QTranslator>
 #include <QEventLoop>
@@ -237,7 +234,7 @@ const QString &x264_data_path(void)
 	
 	if(g_dataPathData.isEmpty())
 	{
-		g_dataPathData = QDesktopServices::storageLocation(QDesktopServices::DataLocation);
+		g_dataPathData = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
 		if(g_dataPathData.isEmpty() || x264_is_portable())
 		{
 			g_dataPathData = QApplication::applicationDirPath();
@@ -277,7 +274,7 @@ QString x264_path2ansi(const QString &longPath, bool makeLowercase)
 
 		if((result > 0) && (result < buffSize))
 		{
-			shortPath = QDir::fromNativeSeparators(QString::fromUtf16(reinterpret_cast<const unsigned short*>(buffer), result));
+			shortPath = QDir::fromNativeSeparators(QString::fromUtf16(reinterpret_cast<const char16_t*>(buffer), result));
 
 			if(makeLowercase)
 			{

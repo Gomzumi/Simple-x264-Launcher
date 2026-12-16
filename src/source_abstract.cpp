@@ -34,7 +34,6 @@
 
 //Qt
 #include <QProcess>
-#include <QTextCodec>
 #include <QDir>
 #include <QPair>
 
@@ -62,19 +61,20 @@ AbstractSource::~AbstractSource(void)
 bool AbstractSource::checkSourceProperties(ClipInfo &clipInfo)
 {
 	QStringList cmdLine;
-	QList<QRegExp*> patterns;
+	QList<MUtils::RegExp*> patterns;
 	QProcess process;
 
 	checkSourceProperties_init(patterns, cmdLine);
 
+	const QStringList extraPaths = getExtraPaths();
+	const QHash<QString, QString> extraEnv = getExtraEnv();
+
 	log("Creating process:");
-	if(!startProcess(process, getBinaryPath(), cmdLine, true, &getExtraPaths(), &getExtraEnv()))
+	if(!startProcess(process, getBinaryPath(), cmdLine, true, &extraPaths, &extraEnv))
 	{
 		return false;;
 	}
 	
-	QTextCodec *localCodec = QTextCodec::codecForName("System");
-
 	bool bTimeout = false;
 	bool bAborted = false;
 	
@@ -133,7 +133,7 @@ bool AbstractSource::checkSourceProperties(ClipInfo &clipInfo)
 
 	while(!patterns.isEmpty())
 	{
-		QRegExp *pattern = patterns.takeFirst();
+		MUtils::RegExp *pattern = patterns.takeFirst();
 		MUTILS_DELETE(pattern);
 	}
 
@@ -190,8 +190,11 @@ bool AbstractSource::createProcess(QProcess &processEncode, QProcess&processInpu
 	QStringList cmdLine_Input;
 	buildCommandLine(cmdLine_Input);
 
+	const QStringList extraPaths = getExtraPaths();
+	const QHash<QString, QString> extraEnv = getExtraEnv();
+
 	log("Creating input process:");
-	if(!startProcess(processInput, getBinaryPath(), cmdLine_Input, false, &getExtraPaths(), &getExtraEnv()))
+	if(!startProcess(processInput, getBinaryPath(), cmdLine_Input, false, &extraPaths, &extraEnv))
 	{
 		return false;
 	}

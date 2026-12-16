@@ -20,7 +20,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "win_addJob.h"
-#include "UIC_win_addJob.h"
+#include "ui_win_addJob.h"
 
 //Internal
 #include "global.h"
@@ -37,15 +37,16 @@
 //MUtils
 #include <MUtils/Global.h>
 #include <MUtils/OSSupport.h>
+#include <MUtils/RegExp.h>
 #include <MUtils/Exception.h>
 
 //Qt
 #include <QDate>
 #include <QTimer>
 #include <QCloseEvent>
+#include <QMimeData>
 #include <QMessageBox>
 #include <QFileDialog>
-#include <QDesktopServices>
 #include <QValidator>
 #include <QDir>
 #include <QInputDialog>
@@ -284,7 +285,7 @@ void AddJobDialog::dropEvent(QDropEvent *event)
 
 	if(urls.count() > 1)
 	{
-		QDragEnterEvent dragEvent(event->pos(), event->proposedAction(), event->mimeData(), Qt::NoButton, Qt::NoModifier);
+		QDragEnterEvent dragEvent(event->position().toPoint(), event->proposedAction(), event->mimeData(), Qt::NoButton, Qt::NoModifier);
 		if(qApp->notify(parent(), &dragEvent))
 		{
 			qApp->notify(parent(), event);
@@ -549,7 +550,7 @@ void AddJobDialog::browseButtonClicked(void)
 			if(getFilterIdx(QFileInfo(filePath).suffix()) < 0)
 			{
 				int tempIndex = -1;
-				QRegExp regExp("\\(\\*\\.(\\w+)\\)");
+				MUtils::RegExp regExp("\\(\\*\\.(\\w+)\\)");
 				if(regExp.lastIndexIn(selectedType) >= 0)
 				{
 					tempIndex = getFilterIdx(regExp.cap(1));

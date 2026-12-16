@@ -78,34 +78,41 @@ bool JobObject::addProcessToJob(const QProcess *proc)
 		return false;
 	}
 
-	if(Q_PID pid = proc->pid())
+	const DWORD processId = (DWORD) proc->processId();
+	if(!processId)
 	{
-		DWORD exitCode;
-		if(!GetExitCodeProcess(pid->hProcess, &exitCode))
-		{
-			qWarning("Cannot assign process to job: Failed to query process status!");
-			return false;
-		}
-
-		if(exitCode != STILL_ACTIVE)
-		{
-			qWarning("Cannot assign process to job: Process is not running anymore!");
-			return false;
-		}
-
-		if(!AssignProcessToJobObject(m_hJobObject, pid->hProcess))
-		{
-			qWarning("Failed to assign process to job object!");
-			return false;
-		}
-
-		return true;
+		qWarning("Cannot assign process to job: Process is not running!");
+		return false;
 	}
-	else
+
+	const HANDLE hProcess = OpenProcess(PROCESS_SET_QUOTA | PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION, FALSE, processId);
+	if(!hProcess)
 	{
 		qWarning("Cannot assign process to job: Process handle not available!");
 		return false;
 	}
+
+	bool success = false;
+	DWORD exitCode;
+	if(!GetExitCodeProcess(hProcess, &exitCode))
+	{
+		qWarning("Cannot assign process to job: Failed to query process status!");
+	}
+	else if(exitCode != STILL_ACTIVE)
+	{
+		qWarning("Cannot assign process to job: Process is not running anymore!");
+	}
+	else if(!AssignProcessToJobObject(m_hJobObject, hProcess))
+	{
+		qWarning("Failed to assign process to job object!");
+	}
+	else
+	{
+		success = true;
+	}
+
+	CloseHandle(hProcess);
+	return success;
 }
 
 bool JobObject::terminateJob(unsigned int exitCode)

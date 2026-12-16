@@ -20,7 +20,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "win_about.h"
-#include "UIC_win_about.h"
+#include "ui_win_about.h"
 
 //Internal
 #include "global.h"
@@ -51,7 +51,7 @@ AboutDialog::AboutDialog(QWidget *parent)
 	//Fill in the template text
 	ui->labelAbout->setText(
 		ui->labelAbout->text().arg(
-			QString().sprintf("%u.%02u.%u", x264_version_major(),
+			QString::asprintf("%u.%02u.%u", x264_version_major(),
 			x264_version_minor(),
 			x264_version_build()),
 			QString::number(qMax(MUtils::Version::app_build_date().year(),QDate::currentDate().year())),

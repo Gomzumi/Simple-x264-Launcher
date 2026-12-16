@@ -31,8 +31,7 @@ The required Qt DLLs as well as the encoder binaries are *included* with the app
 
 The minimum system requirements to run Simple x264/x265 Launcher are as follows:
 
-* Windows Vista with Service Pack 2 or any later Windows system &ndash; note that Windows XP is **not** supported anymore!
-* 64-Bit editions of Windows are highly recommended, though 32-Bit editions will work as well
+* Windows 10 (version 1809) or any later Windows system, *64-Bit* edition only
 * The CPU must support at least the MMX and SSE instruction sets
 * Avisynth input only available with [Avisynth](http://avisynth.nl/index.php/Main_Page#Official_builds) **2.6** installed &ndash; Avisynth **2.5.x** is *not* recommended!
 * VapourSynth input only available with [VapourSynth](http://www.vapoursynth.com/) **R46+** installed &ndash; [Python](https://www.python.org/downloads/windows/) is a prerequisite for VapourSynth!
@@ -75,9 +74,13 @@ http://www.gnu.org/licenses/gpl-2.0.txt
 
 The following third-party software is used by this application:
 
-* The Qt GUI Toolkit is Copyright (C) 2012 Digia Plc.
-  http://qt.digia.com/
-  Qt is a free software, released under the terms of GNU GPL, version 3.
+* The Qt GUI Toolkit is Copyright (C) The Qt Company Ltd. and other contributors.
+  https://www.qt.io/
+  Qt is a free software, released under the terms of the GNU LGPL, version 3.
+
+* The MUtilities library is Copyright (C) 2004-2026 LoRd_MuldeR.
+  https://github.com/lordmulder/mutilities
+  MUtilities is a free software, released under the terms of the GNU LGPL, version 2.1.
 
 * The x264 encoder software is Copyright (C) 2003-2024 x264 project.
   http://www.videolan.org/developers/x264.html
@@ -200,7 +203,7 @@ The following command-line switches are available:
 --force-cpu-no-64bit ............. Forcefully disable 64-Bit support
 --no-deadlock-detection .......... Do not abort a sub-process on possible deadlock
 --[no-]console ................... Do [not] show the Debug console
---no-style ....................... Don't use the Qt "Plastique" style
+--no-style ....................... Don't use the Qt "Fusion" style
 ```
 
 Some details on the "--add-job" command-line switch:
@@ -233,7 +236,7 @@ Please *avoid* sending me e-mail with support requests. I get a lot of mail ever
 
 # Source Codes #
 
-Simple x264/x265 Launcher is written in C++ and currently developed with Microsoft Visual Studio 2013. It is based on the Qt toolkit.
+Simple x264/x265 Launcher is written in C++ and is based on the Qt 6 toolkit.
 
 The source codes can be obtained from the official Git repository:
 
@@ -242,14 +245,15 @@ The source codes can be obtained from the official Git repository:
 * https://bitbucket.org/muldersoft/simple-x264-launcher/src
 * https://www.assembla.com/code/simple-x264-x265-launcher/git/nodes
 
-Download Visual Community Edition 2022 here:
-* http://www.visualstudio.com/
+The following tools are required in order to build the application:
 
-Download the latest Qt toolkit (4.8.x) from the Qt Project web-site:
-* http://download.qt-project.org/official_releases/qt/4.8/
+* Microsoft Visual Studio 2022 (or later) with the "Desktop development with C++" workload: https://visualstudio.microsoft.com/
+* Qt 6.5 (or later) for MSVC, *64-Bit*: https://www.qt.io/download-open-source
+* CMake 3.21 (or later), which is included with Visual Studio: https://cmake.org/
 
-Alternatively, you can download my pre-compiled "prerequisites" package:
-* https://sourceforge.net/projects/lamexp/files/Miscellaneous/Prerequisites/
+Put the encoder binaries into the `res\toolset\x86` and `res\toolset\x64` directories, set the environment variable `QTDIR` to your Qt directory, e.g. `C:\Qt\6.12.1\msvc2022_64`, and then run `z_build.bat` from the "x64 Native Tools Command Prompt". The result is written to the `out` directory.
+
+A trimmed copy of the [MUtilities](https://github.com/lordmulder/mutilities) library, which has been ported to Qt 6, is included in the `mutils` directory.
 
 &nbsp;  
 &nbsp;  

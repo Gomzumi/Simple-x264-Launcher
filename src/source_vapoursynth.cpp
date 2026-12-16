@@ -95,15 +95,15 @@ bool VapoursynthSource::isSourceAvailable()
 	return false;
 }
 
-void VapoursynthSource::checkVersion_init(QList<QRegExp*> &patterns, QStringList &cmdLine)
+void VapoursynthSource::checkVersion_init(QList<MUtils::RegExp*> &patterns, QStringList &cmdLine)
 {
 	cmdLine << "--version";
-	patterns << new QRegExp("\\bVapourSynth\\b", Qt::CaseInsensitive);
-	patterns << new QRegExp("\\bCore\\s+r(\\d+)\\b", Qt::CaseInsensitive);
-	patterns << new QRegExp("\\bAPI\\s+r(\\d+)\\b", Qt::CaseInsensitive);
+	patterns << new MUtils::RegExp("\\bVapourSynth\\b", Qt::CaseInsensitive);
+	patterns << new MUtils::RegExp("\\bCore\\s+r(\\d+)\\b", Qt::CaseInsensitive);
+	patterns << new MUtils::RegExp("\\bAPI\\s+r(\\d+)\\b", Qt::CaseInsensitive);
 }
 
-void VapoursynthSource::checkVersion_parseLine(const QString &line, const QList<QRegExp*> &patterns, unsigned int &core, unsigned int &build, bool &modified)
+void VapoursynthSource::checkVersion_parseLine(const QString &line, const QList<MUtils::RegExp*> &patterns, unsigned int &core, unsigned int &build, bool &modified)
 {
 	int offset = -1;
 
@@ -166,20 +166,20 @@ bool VapoursynthSource::isVersionSupported(const unsigned int &revision, const b
 // Check Source Properties
 // ------------------------------------------------------------
 
-void VapoursynthSource::checkSourceProperties_init(QList<QRegExp*> &patterns, QStringList &cmdLine)
+void VapoursynthSource::checkSourceProperties_init(QList<MUtils::RegExp*> &patterns, QStringList &cmdLine)
 {
 	cmdLine << "--info";
 	cmdLine << QDir::toNativeSeparators(x264_path2ansi(m_sourceFile, true));
 	cmdLine << "-";
 
-	patterns << new QRegExp("\\bFrames:\\s+(\\d+)\\b");
-	patterns << new QRegExp("\\bWidth:\\s+(\\d+)\\b");
-	patterns << new QRegExp("\\bHeight:\\s+(\\d+)\\b");
-	patterns << new QRegExp("\\bFPS:\\s+(\\d+)\\b");
-	patterns << new QRegExp("\\bFPS:\\s+(\\d+)/(\\d+)\\b");
+	patterns << new MUtils::RegExp("\\bFrames:\\s+(\\d+)\\b");
+	patterns << new MUtils::RegExp("\\bWidth:\\s+(\\d+)\\b");
+	patterns << new MUtils::RegExp("\\bHeight:\\s+(\\d+)\\b");
+	patterns << new MUtils::RegExp("\\bFPS:\\s+(\\d+)\\b");
+	patterns << new MUtils::RegExp("\\bFPS:\\s+(\\d+)/(\\d+)\\b");
 }
 
-void VapoursynthSource::checkSourceProperties_parseLine(const QString &line, const QList<QRegExp*> &patterns, ClipInfo &clipInfo)
+void VapoursynthSource::checkSourceProperties_parseLine(const QString &line, const QList<MUtils::RegExp*> &patterns, ClipInfo &clipInfo)
 {
 	int offset = -1;
 

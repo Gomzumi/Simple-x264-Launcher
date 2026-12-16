@@ -48,7 +48,6 @@
 #include <QDir>
 #include <QProcess>
 #include <QMutex>
-#include <QTextCodec>
 #include <QLocale>
 #include <QCryptographicHash>
 
@@ -68,8 +67,8 @@ public:
 	}
 private:
 	//Disable copy constructor and assignment
-	ExecutionStateHandler(const ExecutionStateHandler &other) {}
-	ExecutionStateHandler &operator=(const ExecutionStateHandler &) {}
+	ExecutionStateHandler(const ExecutionStateHandler &other) = delete;
+	ExecutionStateHandler &operator=(const ExecutionStateHandler &) = delete;
 
 	//Prevent object allocation on the heap
 	void *operator new(size_t);   void *operator new[](size_t);

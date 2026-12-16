@@ -67,7 +67,7 @@ QVariant LogFileModel::headerData(int section, Qt::Orientation orientation, int 
 
 QModelIndex LogFileModel::index(int row, int column, const QModelIndex &parent) const
 {
-	return createIndex(row, column, NULL);
+	return createIndex(row, column);
 }
 
 QModelIndex LogFileModel::parent(const QModelIndex &index) const
@@ -122,7 +122,7 @@ bool LogFileModel::saveToLocalFile(const QString &fileName) const
 	}
 
 	QTextStream stream(&file);
-	stream.setCodec("UTF-8");
+	stream.setEncoding(QStringConverter::Utf8);
 	stream.setGenerateByteOrderMark(true);
 
 	for(QList<LogEntry>::ConstIterator iter = m_lines.constBegin(); iter != m_lines.constEnd(); iter++)

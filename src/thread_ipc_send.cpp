@@ -23,7 +23,7 @@
 #include "thread_ipc_send.h"
 
 //Internal
-#include "Global.h"
+#include "global.h"
 #include "cli.h"
 #include "ipc.h"
 
@@ -99,7 +99,7 @@ int IPCThread_Send::threadMain(void)
 	{
 		foreach(const QString &options, args.values(CLI_PARAM_ADD_JOB))
 		{
-			const QStringList optionValues = options.split('|', QString::SkipEmptyParts);
+			const QStringList optionValues = options.split('|', Qt::SkipEmptyParts);
 			if(optionValues.count() == 3)
 			{
 				if(!m_ipcChannel->send(IPC_OPCODE_ADD_JOB, flags, optionValues))

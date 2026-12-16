@@ -56,7 +56,7 @@ void AbstractThread::run(void)
 
 void AbstractThread::runChecked1(AbstractThread *const thread, volatile int &success, volatile bool *exception)
 {
-#if !defined(_DEBUG)
+#if defined(_MSC_VER) && (!defined(_DEBUG))
 	__try
 	{
 		return runChecked2(thread, success, exception);

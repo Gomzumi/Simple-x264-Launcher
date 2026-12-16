@@ -20,7 +20,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "win_help.h"
-#include "UIC_win_help.h"
+#include "ui_win_help.h"
 
 //Internal
 #include "global.h"
@@ -56,7 +56,7 @@ HelpDialog::HelpDialog(QWidget *parent, const SysinfoModel *const sysinfo, const
 	setMinimumSize(size());
 
 	//Prepare process
-	m_process->setReadChannelMode(QProcess::MergedChannels);
+	m_process->setProcessChannelMode(QProcess::MergedChannels);
 	m_process->setReadChannel(QProcess::StandardOutput);
 	connect(m_process, SIGNAL(readyRead()), this, SLOT(readyRead()));
 	connect(m_process, SIGNAL(finished(int, QProcess::ExitStatus)), this, SLOT(finished()));
