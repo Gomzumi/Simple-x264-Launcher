@@ -280,10 +280,6 @@ namespace MUtils
 		//Get file path from descriptor
 		MUTILS_API QString get_file_path(const int &fd);
 
-		//WOW64 redirection
-		MUTILS_API bool wow64fsredir_disable(uintptr_t &oldValue);
-		MUTILS_API bool wow64fsredir_revert (const uintptr_t oldValue);
-
 		//Environment variables
 		MUTILS_API QString get_envvar(const QString &name);
 		MUTILS_API bool set_envvar(const QString &name, const QString &value);

@@ -24,6 +24,7 @@
 
 //Internal
 #include "global.h"
+#include "avisynth_check.h"
 #include "cli.h"
 #include "ipc.h"
 #include "model_status.h"
@@ -32,7 +33,6 @@
 #include "model_options.h"
 #include "model_preferences.h"
 #include "model_recently.h"
-#include "thread_avisynth.h"
 #include "thread_binaries.h"
 #include "thread_vapoursynth.h"
 #include "thread_encode.h"
@@ -963,15 +963,8 @@ void MainWindow::init(void)
 	if(!arguments.contains(CLI_PARAM_SKIP_AVS_CHECK))
 	{
 		qDebug("[Check for Avisynth support]");
-		if(!AvisynthCheckThread::detect(m_sysinfo.data()))
-		{
-			QString text = tr("A critical error was encountered while checking your Avisynth version.").append("<br>");
-			text += tr("This is most likely caused by an erroneous Avisynth Plugin, please try to clean your Plugins folder!").append("<br>");
-			text += tr("We suggest to move all .dll and .avsi files out of your Avisynth Plugins folder and try again.");
-			int val = QMessageBox::critical(this, tr("Avisynth Error"), QString("<nobr>%1</nobr>").arg(text).replace("-", "&minus;"), tr("Quit"), tr("Ignore"));
-			if(val != 1) INIT_ERROR_EXIT();
-		}
-		else if((!m_sysinfo->hasAvisynth()) && (!m_preferences->getDisableWarnings()))
+		AvisynthCheck::detect(m_sysinfo.data());
+		if((!m_sysinfo->hasAvisynth()) && (!m_preferences->getDisableWarnings()))
 		{
 			QString text = tr("It appears that Avisynth is <b>not</b> currently installed on your computer.<br>Therefore Avisynth (.avs) input will <b>not</b> be working at all!").append("<br><br>");
 			text += tr("Please download and install Avisynth:").append("<br>").append(LINK(avs_dl_url));

@@ -249,6 +249,22 @@ bool AbstractEncoder::runEncodingPass(AbstractSource* pipedSource, const QString
 }
 
 // ------------------------------------------------------------
+// Extra Paths
+// ------------------------------------------------------------
+
+QStringList AbstractEncoder::getExtraPaths(void) const
+{
+	//The encoder needs to find the "portable" Avisynth, if there is one
+	const QString avsPath = m_sysinfo->getAVSPath();
+	if(!avsPath.isEmpty())
+	{
+		const bool x64 = (getEncoderInfo().archToType(m_options->encArch()) == AbstractEncoderInfo::ARCH_TYPE_X64);
+		return QStringList() << QString("%1/%2").arg(avsPath, x64 ? QLatin1String("x64") : QLatin1String("x86"));
+	}
+	return QStringList();
+}
+
+// ------------------------------------------------------------
 // Utilities
 // ------------------------------------------------------------
 

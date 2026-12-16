@@ -83,6 +83,8 @@ public:
 	virtual const AbstractEncoderInfo& getEncoderInfo(void) const = 0;
 
 protected:
+	virtual QStringList getExtraPaths(void) const;
+
 	virtual void buildCommandLine(QStringList &cmdLine, const bool &usePipe, const ClipInfo &clipInfo, const QString &indexFile, const int &pass, const QString &passLogFile) = 0;
 
 	virtual void runEncodingPass_init(QList<MUtils::RegExp*> &patterns) = 0;

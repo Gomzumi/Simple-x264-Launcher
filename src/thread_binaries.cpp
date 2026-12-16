@@ -48,9 +48,6 @@ QScopedPointer<QFile> BinariesCheckThread::m_binPath[MAX_BINARIES];
 #define SHFL(X) ((*reinterpret_cast<int*>(&(X))) <<= 1)
 #define BOOLIFY(X) (!!(X))
 
-//External
-QString AVS_CHECK_BINARY(const SysinfoModel *sysinfo, const bool& x64);
-
 //-------------------------------------
 // External API
 //-------------------------------------
@@ -151,10 +148,6 @@ int BinariesCheckThread::threadMain(void)
 				}
 			}
 		}
-	}
-	for(int i = 0; i < 2; i++)
-	{
-		binFiles << qMakePair(AVS_CHECK_BINARY(m_sysinfo, bool(i)), false);
 	}
 
 	//Actually validate the binaries

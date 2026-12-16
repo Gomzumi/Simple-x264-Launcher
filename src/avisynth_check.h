@@ -21,49 +21,13 @@
 
 #pragma once
 
-#include "thread_startup.h"
-
-#include <QMutex>
-
 class SysinfoModel;
-class QFile;
 
-class AvisynthCheckThread : public StarupThread
+class AvisynthCheck
 {
-	Q_OBJECT
-
 public:
-	static bool detect(SysinfoModel *sysinfo);
-
-protected:
-	AvisynthCheckThread(const SysinfoModel *const sysinfo);
-	~AvisynthCheckThread(void);
-
-	QString getPath(void) { return m_basePath; }
-
-	typedef enum _AvisynthFlags
-	{
-		AVISYNTH_X86 = 0x1,
-		AVISYNTH_X64 = 0x2
-	}
-	AvisynthFlags;
-
-private slots:
-	void start(Priority priority = InheritPriority) { QThread::start(priority); }
+	static void detect(SysinfoModel *const sysinfo);
 
 private:
-	QString m_basePath;
-	const SysinfoModel *const m_sysinfo;
-
-	static QMutex m_avsLock;
-	static QScopedPointer<QFile> m_avsDllPath[2];
-
-	//Entry point
-	virtual void run(void);
-
-	//Thread main
-	virtual int threadMain(void);
-
-	//Internal functions
-	static bool checkAvisynth(QString &basePath, const SysinfoModel *const sysinfo, QFile *&path, const bool &x64);
+	AvisynthCheck(void) {/*Disabled*/}
 };
