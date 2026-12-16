@@ -151,6 +151,7 @@ public:
 	{
 		switch(format)
 		{
+		case MediaInfo::FILETYPE_AVISYNTH:
 		case MediaInfo::FILETYPE_YUV4MPEG2:
 			return true;
 		default:

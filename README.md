@@ -165,7 +165,7 @@ HINT: Occasionally your custom parameters string may become very long, especiall
 
 # Color Spaces / Chroma Subsampling #
 
-Avisynth scripts are opened *directly* by the selected encoder. This means that the encoder binary must have been built with Avisynth support, and that the "bitness" of the encoder (32-Bit or 64-Bit) must match the "bitness" of the installed Avisynth. Note that the standard x265 encoder does *not* support Avisynth input!
+Avisynth scripts are opened *directly* by the selected encoder. This means that the encoder binary must have been built with Avisynth support, and that the "bitness" of the encoder (32-Bit or 64-Bit) must match the "bitness" of the installed Avisynth. For x265, this requires a modified build, such as [x265 Mod by Patman](https://github.com/Patman86/x265-Mod-by-Patman), because the standard x265 encoder does *not* support Avisynth input!
 
 By default, x264 converts its input to the YUV 4:2:0 format. If your Avisynth script outputs image data with a higher chroma resolution, e.g. YV16 (4:2:2) or YV24 (4:4:4), and if you want/need to keep the full chroma resolution, then you have to pass the suitable <tt>--output-csp i422</tt> or <tt>--output-csp i444</tt> switch to x264 as a custom parameter! Please note that the YV16 and YV24 formats require Avisynth 2.6 or later.
 
