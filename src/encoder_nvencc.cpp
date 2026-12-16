@@ -40,7 +40,7 @@
 #include <QPair>
 
 //x265 version info
-static const unsigned int VERSION_NVENCC_MINIMUM_VER = 757;
+static const unsigned int VERSION_NVENCC_MINIMUM_VER = 944;
 
 // ------------------------------------------------------------
 // Helper Macros
@@ -216,13 +216,13 @@ public:
 
 		}
 		QStringList dependencies;
-		dependencies << QString(NVENCCC_PATH "avcodec-61.dll"  ).arg(sysinfo->getAppPath(), arch);
-		dependencies << QString(NVENCCC_PATH "avdevice-61.dll" ).arg(sysinfo->getAppPath(), arch);
-		dependencies << QString(NVENCCC_PATH "avfilter-10.dll" ).arg(sysinfo->getAppPath(), arch);
-		dependencies << QString(NVENCCC_PATH "avformat-61.dll" ).arg(sysinfo->getAppPath(), arch);
-		dependencies << QString(NVENCCC_PATH "avutil-59.dll"   ).arg(sysinfo->getAppPath(), arch);
+		dependencies << QString(NVENCCC_PATH "avcodec-63.dll"  ).arg(sysinfo->getAppPath(), arch);
+		dependencies << QString(NVENCCC_PATH "avdevice-63.dll" ).arg(sysinfo->getAppPath(), arch);
+		dependencies << QString(NVENCCC_PATH "avfilter-12.dll" ).arg(sysinfo->getAppPath(), arch);
+		dependencies << QString(NVENCCC_PATH "avformat-63.dll" ).arg(sysinfo->getAppPath(), arch);
+		dependencies << QString(NVENCCC_PATH "avutil-61.dll"   ).arg(sysinfo->getAppPath(), arch);
 		dependencies << QString(NVENCCC_PATH "libass-9.dll"    ).arg(sysinfo->getAppPath(), arch);
-		dependencies << QString(NVENCCC_PATH "swresample-5.dll").arg(sysinfo->getAppPath(), arch);
+		dependencies << QString(NVENCCC_PATH "swresample-7.dll").arg(sysinfo->getAppPath(), arch);
 		if (encArch)
 		{
 			dependencies << QString(NVENCCC_PATH "libvmaf.dll"             ).arg(sysinfo->getAppPath(), arch);
@@ -231,8 +231,8 @@ public:
 			dependencies << QString(NVENCCC_PATH "nvngx_truehdr.dll"       ).arg(sysinfo->getAppPath(), arch);
 			dependencies << QString(NVENCCC_PATH "nvngx_vsr.dll"           ).arg(sysinfo->getAppPath(), arch);
 			dependencies << QString(NVENCCC_PATH "NvOFFRUC.dll"            ).arg(sysinfo->getAppPath(), arch);
-			dependencies << QString(NVENCCC_PATH "nvrtc64_101_0.dll"       ).arg(sysinfo->getAppPath(), arch);
-			dependencies << QString(NVENCCC_PATH "nvrtc-builtins64_101.dll").arg(sysinfo->getAppPath(), arch);
+			dependencies << QString(NVENCCC_PATH "nvrtc64_112_0.dll"       ).arg(sysinfo->getAppPath(), arch);
+			dependencies << QString(NVENCCC_PATH "nvrtc-builtins64_118.dll").arg(sysinfo->getAppPath(), arch);
 		}
 		return dependencies;
 	}

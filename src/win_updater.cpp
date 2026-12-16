@@ -53,7 +53,7 @@ static const char *const DIGEST_KEY = "~Dv/bW3/7t>6?RXVwkaZk-hmS0#O4JS/5YQAO>\\8
 const UpdaterDialog::binary_t UpdaterDialog::BINARIES[] =
 {
 	{ "curl.exe", "79fcb3330507e93ec7dc45727a313921ad1cbc33ad01cc18e802902dcdeeff2fa98a7a2fcb8bdbab5d847a106ce83684ccd7bb72b2f1888cdab14b55cae567d6", 1 },
-	{ "curl.crt", "ef1f08aaf049365b63fde7a2585bcadd5dcc68b2df3302d1240a78d37b479900d4147b7c73877073c12e0f3462fe9757a13f7a2f4291670c5b397b5b484cacfc", 0 },
+	{ "curl.crt", "fd1bd97f823da607cc58c0bdd373970729e9d8c702c4f0babc947d7200bb46105416d68e1df7187ac7ecb424beb9da5714b64658564cb03b4d1f649a767eee6d", 0 },
 	{ "vrfy.exe", "b3a9b7e304869eddd109e1713b3b9d1025f2e60d9b00583d62277a425a1f9b07ff17231c59eecefe9cb4c335daff93bb786e36f318b60a3f047a665a53baf2f4", 1 },
 	{ "wupd.exe", "018a8d0d848407fb0cb530b4540c6f025fd4c280885becd37f83feed8aeb3af6f8e8e0d45066a36549efac7e64706ac1ef09aaa5c75ab8d12c4a70f41518a894", 1 },
 	{ NULL, NULL, 0 }

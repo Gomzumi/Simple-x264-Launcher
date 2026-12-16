@@ -41,7 +41,7 @@
 
 //x264 version info
 static const unsigned int VERSION_X264_MINIMUM_REV = 3108;
-static const unsigned int VERSION_X264_CURRENT_API =  164;
+static const unsigned int VERSION_X264_CURRENT_API =  165;
 
 // ------------------------------------------------------------
 // Helper Macros

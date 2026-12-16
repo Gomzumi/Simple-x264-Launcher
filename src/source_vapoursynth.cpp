@@ -29,7 +29,7 @@
 #include <QProcess>
 #include <QPair>
 
-static const unsigned int VER_X264_VSPIPE_API =  3;
+static const unsigned int VER_X264_VSPIPE_API =  4;
 static const unsigned int VER_X264_VSPIPE_VER = 57;
 
 // ------------------------------------------------------------
