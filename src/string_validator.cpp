@@ -176,18 +176,3 @@ QValidator::State StringValidatorEncoder::validate(QString &input, int &pos) con
 	const bool invalid = checkCharacters(tokens) || checkPrefix(tokens, true) || checkParam(tokens, params, true);
 	return setStatus(invalid, "encoder") ? QValidator::Intermediate : QValidator::Acceptable;
 }
-
-///////////////////////////////////////////////////////////////////////////////
-// StringValidatorSource
-///////////////////////////////////////////////////////////////////////////////
-
-QValidator::State StringValidatorSource::validate(QString &input, int &pos) const
-{
-	static const char *const params[] = {"o", "frames", "seek", "raw", "hfyu", "slave", NULL};
-
-	const QString commandLine = input.trimmed();
-	const QStringList tokens =  commandLine.isEmpty() ? QStringList() : MUtils::OS::crack_command_line(commandLine);
-
-	const bool invalid = checkCharacters(tokens) || checkPrefix(tokens, false) || checkParam(tokens, params, false);
-	return setStatus(invalid, "Avs2YUV") ? QValidator::Intermediate : QValidator::Acceptable;
-}

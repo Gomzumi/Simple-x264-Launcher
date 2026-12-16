@@ -35,7 +35,6 @@
 #include "model_sysinfo.h"
 #include "win_updater.h"
 #include "encoder_factory.h"
-#include "source_factory.h"
 
 //MUtils
 #include <MUtils/Global.h>
@@ -157,7 +156,6 @@ int BinariesCheckThread::threadMain(void)
 	}
 	for(int i = 0; i < 2; i++)
 	{
-		binFiles << qMakePair(SourceFactory::getSourceInfo(SourceFactory::SourceType_AVS).getBinaryPath(m_sysinfo, bool(i)), false);
 		binFiles << qMakePair(AVS_CHECK_BINARY(m_sysinfo, bool(i)), false);
 	}
 	for(size_t i = 0; UpdaterDialog::BINARIES[i].name; i++)

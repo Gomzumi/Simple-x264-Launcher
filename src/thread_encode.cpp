@@ -135,12 +135,6 @@ EncodeThread::EncodeThread(const QString &sourceFileName, const QString &outputF
 	//Create input handler object
 	switch(MediaInfo::analyze(m_sourceFileName))
 	{
-	case MediaInfo::FILETYPE_AVISYNTH:
-		if(m_sysinfo->hasAvisynth())
-		{
-			m_pipedSource = SourceFactory::createSource(SourceFactory::SourceType_AVS, m_jobObject, m_options, m_sysinfo, m_preferences, m_status, &m_abort, &m_pause, &m_semaphorePaused, m_sourceFileName);
-		}
-		break;
 	case MediaInfo::FILETYPE_VAPOURSYNTH:
 		if(m_sysinfo->hasVapourSynth())
 		{

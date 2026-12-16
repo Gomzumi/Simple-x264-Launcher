@@ -432,7 +432,6 @@ copy /Y "$(ProjectDir)\..\Prerequisites\Qt4\$(PlatformToolset)\Shared\plugins\im
     <ClInclude Include="src\model_status.h" />
     <ClInclude Include="src\model_sysinfo.h" />
     <ClInclude Include="src\source_abstract.h" />
-    <ClInclude Include="src\source_avisynth.h" />
     <ClInclude Include="src\source_vapoursynth.h" />
     <ClInclude Include="src\targetver.h" />
     <CustomBuild Include="src\thread_avisynth.h">
@@ -485,7 +484,6 @@ copy /Y "$(ProjectDir)\..\Prerequisites\Qt4\$(PlatformToolset)\Shared\plugins\im
     <ClCompile Include="src\model_preferences.cpp" />
     <ClCompile Include="src\model_recently.cpp" />
     <ClCompile Include="src\source_abstract.cpp" />
-    <ClCompile Include="src\source_avisynth.cpp" />
     <ClCompile Include="src\source_factory.cpp" />
     <ClCompile Include="src\source_vapoursynth.cpp" />
     <ClCompile Include="src\string_validator.cpp" />

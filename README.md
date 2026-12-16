@@ -16,7 +16,7 @@ Some key features of the Simple x264/x265 Launcher software include:
 * If desired, multiple encoding jobs can be executed concurrently
 * Adding new jobs via command-line interface is supported
 * Input from the Avisynth *and* VapurSynth frame servers is supported
-* 32-Bit Avisynth/VapourSynth can be mixed with 64-Bit x264/x265
+* 32-Bit VapourSynth can be mixed with 64-Bit x264/x265
 * Straightforward encoder setup thanks to the Preset and Tuning system
 * Custom encoder parameters can be added, if desired
 * Easily manage your encoder configurations with user-defined templates
@@ -165,7 +165,9 @@ HINT: Occasionally your custom parameters string may become very long, especiall
 
 # Color Spaces / Chroma Subsampling #
 
-Avs2YUV converts the output of your Avisynth script to the YV12 format, i.e. YUV data with 4:2:0 chroma subsampling and 8-Bit precision. Usually this is exactly what you want/need. If, however, your Avisynth script outputs image data with a higher chroma resolution, e.g. YUY2 (4:2:2), then the conversion to YV12 (4:2:0) will discard some of the information. In that case, and if you want/need to keep the full chroma resolution of your Avisynth script's output, you will have to pass the <tt>-csp</tt> switch to Avs2YUV as a custom parameter! Use <tt>-csp I422</tt> for YUV 4:2:2 (YV16) and use <tt>-csp I444</tt> for YUV 4:4:4 (YV24). Please note that Avs2YUV can NOT pass through the "packed" YUY2 format. Thus it has to be converted to the "planar" YV16 format. As both, YUY2 and YV16, are YUV 4:2:2 formats, converting from YUY2 to YV16 is a lossless operation. Note, however, that Avisynth 2.5 did NOT support YV16/YV24, so you need to use Avisynth 2.6; otherwise Avs2YUV will fail to do the conversion! Also be aware that the x264 encoder itself will convert any YV16 or YV24 input back to the YV12 format, if you don't pass the suitable <tt>--output-csp i422/i444</tt> switch to x264 as a custom parameter! In short, to encode YUY2 from Avisynth, you have to pass <tt>-csp I422</tt> to Avs2YUV and <tt>--output-csp i422</tt> to x264 to avoid 4:2:0 downsampling.
+Avisynth scripts are opened *directly* by the selected encoder. This means that the encoder binary must have been built with Avisynth support, and that the "bitness" of the encoder (32-Bit or 64-Bit) must match the "bitness" of the installed Avisynth. Note that the standard x265 encoder does *not* support Avisynth input!
+
+By default, x264 converts its input to the YUV 4:2:0 format. If your Avisynth script outputs image data with a higher chroma resolution, e.g. YV16 (4:2:2) or YV24 (4:4:4), and if you want/need to keep the full chroma resolution, then you have to pass the suitable <tt>--output-csp i422</tt> or <tt>--output-csp i444</tt> switch to x264 as a custom parameter! Please note that the YV16 and YV24 formats require Avisynth 2.6 or later.
 
 
 # Audio Processing/Encoding #

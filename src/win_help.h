@@ -25,7 +25,6 @@
 
 class QProcess;
 class SysinfoModel;
-class PreferencesModel;
 class OptionsModel;
 
 namespace Ui
@@ -38,7 +37,7 @@ class HelpDialog : public QDialog
 	Q_OBJECT
 
 public:
-	HelpDialog(QWidget *parent, bool avs2yuv, const SysinfoModel *const sysinfo, const OptionsModel *const options, const PreferencesModel *const preferences);
+	HelpDialog(QWidget *parent, const SysinfoModel *const sysinfo, const OptionsModel *const options);
 	~HelpDialog(void);
 
 private slots:
@@ -48,10 +47,7 @@ private slots:
 private:
 	Ui::HelpDialog *const ui;
 
-	const bool m_avs2yuv;
-
 	const SysinfoModel *const m_sysinfo;
-	const PreferencesModel *const m_preferences;
 	const OptionsModel *const m_options;
 
 	QProcess *const m_process;

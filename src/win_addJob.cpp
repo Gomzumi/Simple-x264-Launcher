@@ -167,13 +167,9 @@ AddJobDialog::AddJobDialog(QWidget *parent, OptionsModel *const options, Recentl
 	ui->editCustomX264Params->installEventFilter(this);
 	ui->editCustomX264Params->setValidator(new StringValidatorEncoder(ui->labelNotificationX264, ui->iconNotificationX264));
 	ui->editCustomX264Params->clear();
-	ui->editCustomAvs2YUVParams->installEventFilter(this);
-	ui->editCustomAvs2YUVParams->setValidator(new StringValidatorSource(ui->labelNotificationAvs2YUV, ui->iconNotificationAvs2YUV));
-	ui->editCustomAvs2YUVParams->clear();
 
 	//Install event filter
 	ui->labelHelpScreenX264->installEventFilter(this);
-	ui->labelHelpScreenAvs2YUV->installEventFilter(this);
 
 	//Monitor for options changes
 	connect(ui->cbxEncoderType, SIGNAL(currentIndexChanged(int)), this, SLOT(configurationChanged()));
@@ -186,17 +182,12 @@ AddJobDialog::AddJobDialog(QWidget *parent, OptionsModel *const options, Recentl
 	connect(ui->cbxTuning, SIGNAL(currentIndexChanged(int)), this, SLOT(configurationChanged()));
 	connect(ui->cbxProfile, SIGNAL(currentIndexChanged(int)), this, SLOT(configurationChanged()));
 	connect(ui->editCustomX264Params, SIGNAL(textChanged(QString)), this, SLOT(configurationChanged()));
-	connect(ui->editCustomAvs2YUVParams, SIGNAL(textChanged(QString)), this, SLOT(configurationChanged()));
 
 	//Create context menus
 	ADD_CONTEXTMENU_ACTION(ui->editCustomX264Params, QIcon(":/buttons/page_edit.png"), tr("Open the Text-Editor"), editorActionTriggered);
-	ADD_CONTEXTMENU_ACTION(ui->editCustomAvs2YUVParams, QIcon(":/buttons/page_edit.png"), tr("Open the Text-Editor"), editorActionTriggered);
 	ADD_CONTEXTMENU_SEPARATOR(ui->editCustomX264Params);
-	ADD_CONTEXTMENU_SEPARATOR(ui->editCustomAvs2YUVParams);
 	ADD_CONTEXTMENU_ACTION(ui->editCustomX264Params, QIcon(":/buttons/page_copy.png"), tr("Copy to Clipboard"), copyActionTriggered);
-	ADD_CONTEXTMENU_ACTION(ui->editCustomAvs2YUVParams, QIcon(":/buttons/page_copy.png"), tr("Copy to Clipboard"), copyActionTriggered);
 	ADD_CONTEXTMENU_ACTION(ui->editCustomX264Params, QIcon(":/buttons/page_paste.png"), tr("Paste from Clipboard"), pasteActionTriggered);
-	ADD_CONTEXTMENU_ACTION(ui->editCustomAvs2YUVParams, QIcon(":/buttons/page_paste.png"), tr("Paste from Clipboard"), pasteActionTriggered);
 
 	//Setup template selector
 	loadTemplateList();
@@ -227,11 +218,6 @@ AddJobDialog::~AddJobDialog(void)
 		ui->editCustomX264Params->setValidator(NULL);
 		MUTILS_DELETE(tmp);
 	}
-	if(const QValidator *tmp = ui->editCustomAvs2YUVParams->validator())
-	{
-		ui->editCustomAvs2YUVParams->setValidator(NULL);
-		MUTILS_DELETE(tmp);
-	}
 
 	MUTILS_DELETE(m_defaults);
 	delete ui;
@@ -255,8 +241,6 @@ void AddJobDialog::showEvent(QShowEvent *event)
 
 	ui->labelNotificationX264->hide();
 	ui->iconNotificationX264->hide();
-	ui->labelNotificationAvs2YUV->hide();
-	ui->iconNotificationAvs2YUV->hide();
 
 	//Enable drag&drop support for this window, required for Qt v4.8.4+
 	setAcceptDrops(true);
@@ -267,22 +251,12 @@ bool AddJobDialog::eventFilter(QObject *o, QEvent *e)
 	if((o == ui->labelHelpScreenX264) && (e->type() == QEvent::MouseButtonPress))
 	{
 		OptionsModel options(m_sysinfo); saveOptions(&options);
-		QScopedPointer<HelpDialog> helpScreen(new HelpDialog(this, false, m_sysinfo, &options, m_preferences));
-		helpScreen->exec();
-	}
-	else if((o == ui->labelHelpScreenAvs2YUV) && (e->type() == QEvent::MouseButtonPress))
-	{
-		OptionsModel options(m_sysinfo); saveOptions(&options);
-		QScopedPointer<HelpDialog> helpScreen(new HelpDialog(this, true, m_sysinfo, &options, m_preferences));
+		QScopedPointer<HelpDialog> helpScreen(new HelpDialog(this, m_sysinfo, &options));
 		helpScreen->exec();
 	}
 	else if((o == ui->editCustomX264Params) && (e->type() == QEvent::FocusOut))
 	{
 		ui->editCustomX264Params->setText(ui->editCustomX264Params->text().simplified());
-	}
-	else if((o == ui->editCustomAvs2YUVParams) && (e->type() == QEvent::FocusOut))
-	{
-		ui->editCustomAvs2YUVParams->setText(ui->editCustomAvs2YUVParams->text().simplified());
 	}
 	return false;
 }
@@ -486,7 +460,8 @@ void AddJobDialog::accept(void)
 			}
 		}
 	}
-	else if(sourceType == MediaInfo::FILETYPE_VAPOURSYNTH)
+
+	if(sourceType == MediaInfo::FILETYPE_VAPOURSYNTH)
 	{
 		if(!m_sysinfo->hasVapourSynth())
 		{
@@ -953,8 +928,7 @@ void AddJobDialog::restoreOptions(const OptionsModel *options)
 	updateComboBox(ui->cbxTuning,  options->tune());
 	updateComboBox(ui->cbxProfile, options->profile());
 
-	ui->editCustomX264Params   ->setText(options->customEncParams());
-	ui->editCustomAvs2YUVParams->setText(options->customAvs2YUV());
+	ui->editCustomX264Params->setText(options->customEncParams());
 }
 
 void AddJobDialog::saveOptions(OptionsModel *options)
@@ -972,8 +946,7 @@ void AddJobDialog::saveOptions(OptionsModel *options)
 	options->setTune   (ui->cbxTuning ->model()->data(ui->cbxTuning ->model()->index(ui->cbxTuning ->currentIndex(), 0)).toString());
 	options->setProfile(ui->cbxProfile->model()->data(ui->cbxProfile->model()->index(ui->cbxProfile->currentIndex(), 0)).toString());
 
-	options->setCustomEncParams(ui->editCustomX264Params->hasAcceptableInput() ? ui->editCustomX264Params->text().simplified()     : QString());
-	options->setCustomAvs2YUV(ui->editCustomAvs2YUVParams->hasAcceptableInput() ? ui->editCustomAvs2YUVParams->text().simplified() : QString());
+	options->setCustomEncParams(ui->editCustomX264Params->hasAcceptableInput() ? ui->editCustomX264Params->text().simplified() : QString());
 }
 
 QString AddJobDialog::currentSourcePath(const bool bWithName)

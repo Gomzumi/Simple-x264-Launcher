@@ -51,10 +51,3 @@ public:
 	StringValidatorEncoder(QLabel *notifier, QLabel *icon) : StringValidator(notifier, icon) {}
 	virtual State validate(QString &input, int &pos) const;
 };
-
-class StringValidatorSource : public StringValidator
-{
-public:
-	StringValidatorSource(QLabel *notifier, QLabel *icon) : StringValidator(notifier, icon) {}
-	virtual State validate(QString &input, int &pos) const;
-};

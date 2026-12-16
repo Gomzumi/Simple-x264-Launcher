@@ -26,9 +26,7 @@
 #include "global.h"
 #include "model_options.h"
 #include "model_sysinfo.h"
-#include "model_preferences.h"
 #include "encoder_factory.h"
-#include "source_factory.h"
 
 //MUtils
 #include <MUtils/Sound.h>
@@ -42,12 +40,10 @@
 // Constructor & Destructor
 ///////////////////////////////////////////////////////////////////////////////
 
-HelpDialog::HelpDialog(QWidget *parent, bool avs2yuv, const SysinfoModel *const sysinfo, const OptionsModel *const options, const PreferencesModel *const preferences)
+HelpDialog::HelpDialog(QWidget *parent, const SysinfoModel *const sysinfo, const OptionsModel *const options)
 :
 	QDialog(parent),
-	m_avs2yuv(avs2yuv),
 	m_sysinfo(sysinfo),
-	m_preferences(preferences),
 	m_options(options),
 	m_process(new QProcess()),
 	ui(new Ui::HelpDialog())
@@ -80,21 +76,11 @@ HelpDialog::~HelpDialog(void)
 
 void HelpDialog::showEvent(QShowEvent *event)
 {
-	ui->logo_x264->setHidden(m_avs2yuv);
-	ui->logo_avisynth->setVisible(m_avs2yuv);
-	
 	QDialog::showEvent(event);
 	
 	m_startAgain = true;
 
-	if(!m_avs2yuv)
-	{
-		m_process->start(EncoderFactory::getEncoderInfo(m_options->encType()).getBinaryPath(m_sysinfo, m_options->encArch(), m_options->encVariant()), QStringList() << "--version");
-	}
-	else
-	{
-		m_process->start(SourceFactory::getSourceInfo(SourceFactory::SourceType_AVS).getBinaryPath(m_sysinfo, m_preferences->getPrefer64BitSource() && m_sysinfo->getCPUFeatures(SysinfoModel::CPUFeatures_X64)), QStringList());
-	}
+	m_process->start(EncoderFactory::getEncoderInfo(m_options->encType()).getBinaryPath(m_sysinfo, m_options->encArch(), m_options->encVariant()), QStringList() << "--version");
 
 	if(!m_process->waitForStarted())
 	{
@@ -136,16 +122,13 @@ void HelpDialog::finished(void)
 	if(m_startAgain)
 	{
 		m_startAgain = false;
-		if(!m_avs2yuv)
-		{
-			const AbstractEncoderInfo &encInfo = EncoderFactory::getEncoderInfo(m_options->encType());
-			m_process->start(encInfo.getBinaryPath(m_sysinfo, m_options->encArch(), m_options->encVariant()), QStringList() << encInfo.getHelpCommand());
-			ui->plainTextEdit->appendPlainText("\n--------\n");
+		const AbstractEncoderInfo &encInfo = EncoderFactory::getEncoderInfo(m_options->encType());
+		m_process->start(encInfo.getBinaryPath(m_sysinfo, m_options->encArch(), m_options->encVariant()), QStringList() << encInfo.getHelpCommand());
+		ui->plainTextEdit->appendPlainText("\n--------\n");
 
-			if(!m_process->waitForStarted())
-			{
-				ui->plainTextEdit->appendPlainText(tr("Failed to create x264 process :-("));
-			}
+		if(!m_process->waitForStarted())
+		{
+			ui->plainTextEdit->appendPlainText(tr("Failed to create x264 process :-("));
 		}
 	}
 	else

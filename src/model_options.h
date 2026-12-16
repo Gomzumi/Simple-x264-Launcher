@@ -59,7 +59,6 @@ public:
 	QString tune(void)            const { return m_tune; }
 	QString profile(void)         const { return m_profile; }
 	QString customEncParams(void) const { return m_custom_encoder; }
-	QString customAvs2YUV(void)   const { return m_custom_avs2yuv; }
 
 	//Setter
 	void setEncType(quint32 type)                  { setEncType(static_cast<EncType>(type)); }
@@ -73,7 +72,6 @@ public:
 	void setTune(const QString &tune)              { m_tune = tune.trimmed(); }
 	void setProfile(const QString &profile)        { m_profile = profile.trimmed(); }
 	void setCustomEncParams(const QString &custom) { m_custom_encoder = custom.trimmed(); }
-	void setCustomAvs2YUV(const QString &custom)   { m_custom_avs2yuv = custom.trimmed(); }
 
 	//Stuff
 	bool equals(const OptionsModel *model);
@@ -98,7 +96,6 @@ protected:
 	QString m_tune;
 	QString m_profile;
 	QString m_custom_encoder;
-	QString m_custom_avs2yuv;
 
 private:
 	static void fixTemplate(QSettings &settingsFile);

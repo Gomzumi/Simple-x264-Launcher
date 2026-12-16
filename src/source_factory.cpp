@@ -22,7 +22,6 @@
 #include "source_factory.h"
 
 //Internal
-#include "source_avisynth.h"
 #include "source_vapoursynth.h"
 
 //MUtils
@@ -33,7 +32,6 @@ AbstractSource *SourceFactory::createSource(const SourceType &type, JobObject *j
 	AbstractSource *source = NULL;
 	switch(type)
 	{
-		case SourceType_AVS: source = new AvisynthSource   (jobObject, options, sysinfo, preferences, jobStatus, abort, pause, semaphorePause, sourceFile); break;
 		case SourceType_VPS: source = new VapoursynthSource(jobObject, options, sysinfo, preferences, jobStatus, abort, pause, semaphorePause, sourceFile); break;
 		default: MUTILS_THROW("Invalid source type!");
 	}
@@ -45,7 +43,6 @@ const AbstractSourceInfo& SourceFactory::getSourceInfo(const SourceType &type)
 	const AbstractSourceInfo *sourceInfo = NULL;
 	switch(type)
 	{
-	    case SourceType_AVS: sourceInfo = &AvisynthSource   ::getSourceInfo(); break;
 		case SourceType_VPS: sourceInfo = &VapoursynthSource::getSourceInfo(); break;
 		default: MUTILS_THROW("Invalid source type!");
 	}

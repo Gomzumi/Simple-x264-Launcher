@@ -28,10 +28,9 @@ class SourceFactory
 public:
 	enum SourceType
 	{
-		SourceType_AVS = 0,
-		SourceType_VPS = 1,
+		SourceType_VPS = 0,
 
-		SourceType_MIN = SourceType_AVS,
+		SourceType_MIN = SourceType_VPS,
 		SourceType_MAX = SourceType_VPS
 	};
 

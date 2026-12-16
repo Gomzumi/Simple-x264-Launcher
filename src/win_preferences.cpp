@@ -75,7 +75,7 @@ PreferencesDialog::PreferencesDialog(QWidget *parent, PreferencesModel *preferen
 	ui->comboBoxPriority->setItemData(3, QVariant::fromValue(-2)); //Idle
 
 	ui->labelRunNextJob        ->installEventFilter(this);
-	ui->labelUse64BitAvs2YUV   ->installEventFilter(this);
+	ui->labelUse64BitSource    ->installEventFilter(this);
 	ui->labelSaveLogFiles      ->installEventFilter(this);
 	ui->labelSaveToSourceFolder->installEventFilter(this);
 	ui->labelEnableSounds      ->installEventFilter(this);
@@ -102,7 +102,7 @@ void PreferencesDialog::showEvent(QShowEvent *event)
 	if(event) QDialog::showEvent(event);
 	
 	UPDATE_CHECKBOX(ui->checkRunNextJob,         m_preferences->getAutoRunNextJob());
-	UPDATE_CHECKBOX(ui->checkUse64BitAvs2YUV,    m_preferences->getPrefer64BitSource() && m_sysinfo->getCPUFeatures(SysinfoModel::CPUFeatures_X64));
+	UPDATE_CHECKBOX(ui->checkUse64BitSource,     m_preferences->getPrefer64BitSource() && m_sysinfo->getCPUFeatures(SysinfoModel::CPUFeatures_X64));
 	UPDATE_CHECKBOX(ui->checkSaveLogFiles,       m_preferences->getSaveLogFiles());
 	UPDATE_CHECKBOX(ui->checkSaveToSourceFolder, m_preferences->getSaveToSourcePath());
 	UPDATE_CHECKBOX(ui->checkEnableSounds,       m_preferences->getEnableSounds());
@@ -114,8 +114,8 @@ void PreferencesDialog::showEvent(QShowEvent *event)
 	UPDATE_COMBOBOX(ui->comboBoxPriority, qBound(-2, m_preferences->getProcessPriority(), 1), 0);
 	
 	const bool hasX64 = m_sysinfo->getCPUFeatures(SysinfoModel::CPUFeatures_X64);
-	ui->checkUse64BitAvs2YUV->setEnabled(hasX64);
-	ui->labelUse64BitAvs2YUV->setEnabled(hasX64);
+	ui->checkUse64BitSource->setEnabled(hasX64);
+	ui->labelUse64BitSource->setEnabled(hasX64);
 }
 
 bool PreferencesDialog::eventFilter(QObject *o, QEvent *e)
@@ -128,7 +128,7 @@ bool PreferencesDialog::eventFilter(QObject *o, QEvent *e)
 	else if((e->type() == QEvent::MouseButtonPress) || (e->type() == QEvent::MouseButtonRelease))
 	{
 		emulateMouseEvent(o, e, ui->labelRunNextJob,         ui->checkRunNextJob);
-		emulateMouseEvent(o, e, ui->labelUse64BitAvs2YUV,    ui->checkUse64BitAvs2YUV);
+		emulateMouseEvent(o, e, ui->labelUse64BitSource,     ui->checkUse64BitSource);
 		emulateMouseEvent(o, e, ui->labelSaveLogFiles,       ui->checkSaveLogFiles);
 		emulateMouseEvent(o, e, ui->labelSaveToSourceFolder, ui->checkSaveToSourceFolder);
 		emulateMouseEvent(o, e, ui->labelEnableSounds,       ui->checkEnableSounds);
@@ -159,7 +159,7 @@ void PreferencesDialog::emulateMouseEvent(QObject *object, QEvent *event, QWidge
 void PreferencesDialog::done(int n)
 {
 	m_preferences->setAutoRunNextJob    (ui->checkRunNextJob->isChecked());
-	m_preferences->setPrefer64BitSource (ui->checkUse64BitAvs2YUV->isChecked());
+	m_preferences->setPrefer64BitSource (ui->checkUse64BitSource->isChecked());
 	m_preferences->setSaveLogFiles      (ui->checkSaveLogFiles->isChecked());
 	m_preferences->setSaveToSourcePath  (ui->checkSaveToSourceFolder->isChecked());
 	m_preferences->setMaxRunningJobCount(ui->spinBoxJobCount->value());

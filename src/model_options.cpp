@@ -49,7 +49,6 @@ static const char *KEY_PRESET_NAME     = "preset_name";
 static const char *KEY_TUNING_NAME     = "tuning_name";
 static const char *KEY_PROFILE_NAME    = "profile_name";
 static const char *KEY_CUSTOM_ENCODER  = "custom_params_encoder";
-static const char *KEY_CUSTOM_AVS2YUV  = "custom_params_avs2yuv";
 
 const char *const OptionsModel::SETTING_UNSPECIFIED   = "<None>";
 const char *const OptionsModel::PROFILE_UNRESTRICTED = "<Unrestricted>";
@@ -66,7 +65,6 @@ OptionsModel::OptionsModel(const SysinfoModel *sysinfo)
 	m_tune = QString::fromLatin1(OptionsModel::SETTING_UNSPECIFIED);
 	m_profile = QString::fromLatin1(OptionsModel::PROFILE_UNRESTRICTED);
 	m_custom_encoder = QString();
-	m_custom_avs2yuv = QString();
 }
 
 OptionsModel::OptionsModel(const OptionsModel &rhs)
@@ -81,7 +79,6 @@ OptionsModel::OptionsModel(const OptionsModel &rhs)
 	ASSIGN_FROM(rhs, m_tune);
 	ASSIGN_FROM(rhs, m_profile);
 	ASSIGN_FROM(rhs, m_custom_encoder);
-	ASSIGN_FROM(rhs, m_custom_avs2yuv);
 }
 
 OptionsModel::~OptionsModel(void)
@@ -102,7 +99,6 @@ bool OptionsModel::equals(const OptionsModel *model)
 	equal = equal && COMPARE_STR(model, m_tune);
 	equal = equal && COMPARE_STR(model, m_profile);
 	equal = equal && COMPARE_STR(model, m_custom_encoder);
-	equal = equal && COMPARE_STR(model, m_custom_avs2yuv);
 
 	return equal;
 }
@@ -205,7 +201,6 @@ bool OptionsModel::saveOptions(const OptionsModel *model, QSettings &settingsFil
 	settingsFile.setValue(KEY_TUNING_NAME,     model->m_tune);
 	settingsFile.setValue(KEY_PROFILE_NAME,    model->m_profile);
 	settingsFile.setValue(KEY_CUSTOM_ENCODER,  model->m_custom_encoder);
-	settingsFile.setValue(KEY_CUSTOM_AVS2YUV,  model->m_custom_avs2yuv);
 	
 	return true;
 }
@@ -225,7 +220,6 @@ bool OptionsModel::loadOptions(OptionsModel *model, QSettings &settingsFile)
 	if(!settingsFile.contains(KEY_TUNING_NAME))     complete = false;
 	if(!settingsFile.contains(KEY_PROFILE_NAME))    complete = false;
 	if(!settingsFile.contains(KEY_CUSTOM_ENCODER))  complete = false;
-	if(!settingsFile.contains(KEY_CUSTOM_AVS2YUV))  complete = false;
 
 	if(complete)
 	{
@@ -239,7 +233,6 @@ bool OptionsModel::loadOptions(OptionsModel *model, QSettings &settingsFile)
 		model->setTune           (settingsFile.value(KEY_TUNING_NAME,     model->m_tune)          .toString());
 		model->setProfile        (settingsFile.value(KEY_PROFILE_NAME,    model->m_profile)       .toString());
 		model->setCustomEncParams(settingsFile.value(KEY_CUSTOM_ENCODER,  model->m_custom_encoder).toString());
-		model->setCustomAvs2YUV  (settingsFile.value(KEY_CUSTOM_AVS2YUV,  model->m_custom_avs2yuv).toString());
 	}
 	
 	return complete;
