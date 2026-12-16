@@ -41,18 +41,16 @@
 
 //Static
 QMutex BinariesCheckThread::m_binLock;
-QScopedPointer<QFile> BinariesCheckThread::m_binPath[MAX_BINARIES];
+QList<QSharedPointer<QFile>> BinariesCheckThread::m_binFiles;
 
 //Whatever
 #define NEXT(X) ((*reinterpret_cast<int*>(&(X)))++)
-#define SHFL(X) ((*reinterpret_cast<int*>(&(X))) <<= 1)
-#define BOOLIFY(X) (!!(X))
 
 //-------------------------------------
 // External API
 //-------------------------------------
 
-bool BinariesCheckThread::check(const SysinfoModel *const sysinfo, QString *const failedPath)
+bool BinariesCheckThread::check(SysinfoModel *const sysinfo, QStringList &brokenFiles)
 {
 	QMutexLocker lock(&m_binLock);
 
@@ -86,13 +84,10 @@ bool BinariesCheckThread::check(const SysinfoModel *const sysinfo, QString *cons
 		return false;
 	}
 	
-	const bool success = BOOLIFY(thread.getSuccess());
-	if ((!success) && failedPath)
-	{
-		*failedPath = thread.getFailedPath();
-	}
+	sysinfo->setEncoders(thread.getEncoders());
+	brokenFiles = thread.getBrokenFiles();
 
-	return success;
+	return !thread.getEncoders().isEmpty();
 }
 
 //-------------------------------------
@@ -103,7 +98,6 @@ BinariesCheckThread::BinariesCheckThread(const SysinfoModel *const sysinfo)
 :
 	m_sysinfo(sysinfo)
 {
-	m_failedPath.clear();
 }
 
 BinariesCheckThread::~BinariesCheckThread(void)
@@ -112,85 +106,86 @@ BinariesCheckThread::~BinariesCheckThread(void)
 
 void BinariesCheckThread::run(void)
 {
-	m_failedPath.clear();
+	m_encoders.clear();
+	m_brokenFiles.clear();
 	StarupThread::run();
 }
 
 int BinariesCheckThread::threadMain(void)
 {
-	//Create list of all required binary files
-	typedef QPair<QString, bool> FileEntry;
-	QList<FileEntry> binFiles;
+	//Look for the available encoders
 	for(OptionsModel::EncType encdr = OptionsModel::EncType_MIN; encdr <= OptionsModel::EncType_MAX; NEXT(encdr))
 	{
 		const AbstractEncoderInfo &encInfo = EncoderFactory::getEncoderInfo(encdr);
 		const quint32 archCount = encInfo.getArchitectures().count();
-		QSet<QString> filesSet;
+		const quint32 variantCount = encInfo.getVariants().count();
 		for (quint32 archIdx = 0; archIdx < archCount; ++archIdx)
 		{
-			const QStringList variants = encInfo.getVariants();
-			for (quint32 varntIdx = 0; varntIdx < quint32(variants.count()); ++varntIdx)
+			//Create list of all binary files that are required by this encoder
+			QStringList binaries, libraries;
+			for (quint32 varntIdx = 0; varntIdx < variantCount; ++varntIdx)
 			{
-				const QStringList dependencies = encInfo.getDependencies(m_sysinfo, archIdx, varntIdx);
-				for (QStringList::ConstIterator iter = dependencies.constBegin(); iter != dependencies.constEnd(); iter++)
-				{
-					if (!filesSet.contains(*iter))
-					{
-						filesSet << (*iter);
-						binFiles << qMakePair(*iter, true);
-					}
-				}
-				const QString binary = encInfo.getBinaryPath(m_sysinfo, archIdx, varntIdx);
-				if (!filesSet.contains(binary))
-				{
-					filesSet << binary;
-					binFiles << qMakePair(binary, false);
-				}
+				binaries  << encInfo.getBinaryPath(m_sysinfo, archIdx, varntIdx);
+				libraries << encInfo.getDependencies(m_sysinfo, archIdx, varntIdx);
 			}
-		}
-	}
+			binaries.removeDuplicates();
+			libraries.removeDuplicates();
 
-	//Actually validate the binaries
-	size_t currentFile = 0;
-	for(QList<FileEntry>::ConstIterator iter = binFiles.constBegin(); iter != binFiles.constEnd(); iter++)
-	{
-		QScopedPointer<QFile> file(new QFile(iter->first));
-		qDebug("%s", MUTILS_UTF8(file->fileName()));
-
-		if(file->open(QIODevice::ReadOnly))
-		{
-			if(!iter->second)
+			//Encoder is not installed?
+			if(!QFileInfo(binaries.first()).exists())
 			{
-				if (!MUtils::OS::is_executable_file(file->fileName()))
-				{
-					m_failedPath = file->fileName();
-					qWarning("Required tool does NOT look like a valid Win32/Win64 binary:\n%s\n", MUTILS_UTF8(file->fileName()));
-					return 0;
-				}
-			}
-			else
-			{
-				if (!MUtils::OS::is_library_file(file->fileName()))
-				{
-					m_failedPath = file->fileName();
-					qWarning("Required tool does NOT look like a valid Win32/Win64 library:\n%s\n", MUTILS_UTF8(file->fileName()));
-					return 0;
-				}
-			}
-			if(currentFile < MAX_BINARIES)
-			{
-				m_binPath[currentFile++].reset(file.take());
+				qDebug("Encoder is *not* installed: %s", MUTILS_UTF8(binaries.first()));
 				continue;
 			}
-			qFatal("Current binary file exceeds max. number of binaries!");
-		}
-		else
-		{
-			m_failedPath = file->fileName();
-			qWarning("Required tool could not be found or access denied:\n%s\n", MUTILS_UTF8(file->fileName()));
-			return 0;
+
+			//Actually validate the binaries
+			QList<QSharedPointer<QFile>> files;
+			bool complete = true;
+			const QStringList fileNames = binaries + libraries;
+			for(int i = 0; i < fileNames.count(); ++i)
+			{
+				const QSharedPointer<QFile> file = openBinary(fileNames.at(i), i >= binaries.count());
+				if(file.isNull())
+				{
+					m_brokenFiles << fileNames.at(i);
+					complete = false;
+					continue;
+				}
+				files << file;
+			}
+
+			//Keep the files open, so that they can not be modified
+			if(complete)
+			{
+				m_encoders << qMakePair(quint32(encdr), archIdx);
+				m_binFiles << files;
+			}
 		}
 	}
 
-	return 1;
+	return m_encoders.isEmpty() ? 0 : 1;
+}
+
+//-------------------------------------
+// Internal functions
+//-------------------------------------
+
+QSharedPointer<QFile> BinariesCheckThread::openBinary(const QString &fileName, const bool library)
+{
+	qDebug("%s", MUTILS_UTF8(fileName));
+
+	const QSharedPointer<QFile> file(new QFile(fileName));
+	if(!file->open(QIODevice::ReadOnly))
+	{
+		qWarning("Required tool could not be found or access denied:\n%s\n", MUTILS_UTF8(fileName));
+		return QSharedPointer<QFile>();
+	}
+
+	if(!(library ? MUtils::OS::is_library_file(fileName) : MUtils::OS::is_executable_file(fileName)))
+	{
+		qWarning("Required tool does NOT look like a valid Win32/Win64 %s:\n%s\n", library ? "library" : "binary", MUTILS_UTF8(fileName));
+		return QSharedPointer<QFile>();
+	}
+
+	return file;
 }

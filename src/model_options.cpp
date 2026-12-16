@@ -55,12 +55,21 @@ const char *const OptionsModel::PROFILE_UNRESTRICTED = "<Unrestricted>";
 OptionsModel::OptionsModel(const SysinfoModel *sysinfo)
 {
 	m_encoderType = EncType_X264;
-	m_encoderArch = sysinfo->getCPUFeatures(SysinfoModel::CPUFeatures_X64) ? 0 : 1;
+	for(int type = EncType_MIN; type <= EncType_MAX; ++type)
+	{
+		if(sysinfo->hasEncoder(type))
+		{
+			m_encoderType = static_cast<EncType>(type); /*use the first encoder that is available*/
+			break;
+		}
+	}
+	m_encoderArch = sysinfo->getCPUFeatures(SysinfoModel::CPUFeatures_X64) ? 1 : 0;
+	selectAvailableArch(sysinfo);
 	m_encoderVariant = 0;
 	m_rcMode = 0;
 	m_bitrate = 1200;
 	m_quantizer = 22;
-	m_preset = "Medium";
+	m_preset = (m_encoderType == EncType_NVEnc) ? QString::fromLatin1(OptionsModel::SETTING_UNSPECIFIED) : QString::fromLatin1("Medium");
 	m_tune = QString::fromLatin1(OptionsModel::SETTING_UNSPECIFIED);
 	m_profile = QString::fromLatin1(OptionsModel::PROFILE_UNRESTRICTED);
 	m_custom_encoder = QString();
@@ -82,6 +91,20 @@ OptionsModel::OptionsModel(const OptionsModel &rhs)
 
 OptionsModel::~OptionsModel(void)
 {
+}
+
+bool OptionsModel::selectAvailableArch(const SysinfoModel *sysinfo)
+{
+	if(!sysinfo->hasEncoder(m_encoderType, m_encoderArch))
+	{
+		const quint32 otherArch = m_encoderArch ? 0U : 1U;
+		if(!sysinfo->hasEncoder(m_encoderType, otherArch))
+		{
+			return false;
+		}
+		m_encoderArch = otherArch;
+	}
+	return true;
 }
 
 bool OptionsModel::equals(const OptionsModel *model)

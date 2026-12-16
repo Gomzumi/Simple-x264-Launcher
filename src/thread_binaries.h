@@ -25,6 +25,10 @@
 
 //Qt
 #include <QMutex>
+#include <QPair>
+#include <QSet>
+#include <QSharedPointer>
+#include <QStringList>
 
 class QLibrary;
 class SysinfoModel;
@@ -35,25 +39,31 @@ class BinariesCheckThread : public StarupThread
 	Q_OBJECT
 
 public:
-	static bool check(const SysinfoModel *const sysinfo, QString *const failedPath = NULL);
+	static bool check(SysinfoModel *const sysinfo, QStringList &brokenFiles);
 
 protected:
 	BinariesCheckThread(const SysinfoModel *const sysinfo);
 	~BinariesCheckThread(void);
 	
-	const QString& getFailedPath(void) { return m_failedPath; }
+	typedef QSet<QPair<quint32, quint32>> EncoderSet;
+
+	const EncoderSet  &getEncoders(void)    { return m_encoders; }
+	const QStringList &getBrokenFiles(void) { return m_brokenFiles; }
 
 private:
-	QString m_failedPath;
+	EncoderSet m_encoders;
+	QStringList m_brokenFiles;
 	const SysinfoModel *const m_sysinfo;
 
-	static const size_t MAX_BINARIES = 48;
 	static QMutex m_binLock;
-	static QScopedPointer<QFile> m_binPath[MAX_BINARIES];
+	static QList<QSharedPointer<QFile>> m_binFiles;
 
 	//Entry point
 	virtual void run(void);
 
 	//Thread main
 	virtual int threadMain(void);
+
+	//Internal functions
+	static QSharedPointer<QFile> openBinary(const QString &fileName, const bool library);
 };

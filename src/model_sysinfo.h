@@ -25,6 +25,8 @@
 #include <QMutexLocker>
 #include <QString>
 #include <QFlags>
+#include <QSet>
+#include <QPair>
 
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -112,7 +114,24 @@ public:
 	SYSINFO_MAKE_PATH(VPS64)
 	SYSINFO_MAKE_PATH(App)
 
+	//Encoders which are actually available, as pairs of encoder type and architecture
+	inline void setEncoders(const QSet<QPair<quint32, quint32>> &encoders)
+	{
+		QMutexLocker lock(&m_mutex);
+		m_encoders = encoders;
+	}
+	inline bool hasEncoder(const quint32 encType, const quint32 encArch) const
+	{
+		QMutexLocker lock(&m_mutex);
+		return m_encoders.contains(qMakePair(encType, encArch));
+	}
+	inline bool hasEncoder(const quint32 encType) const
+	{
+		return hasEncoder(encType, 0U) || hasEncoder(encType, 1U);
+	}
+
 protected:
+	QSet<QPair<quint32, quint32>> m_encoders;
 	mutable QMutex m_mutex;
 };
 

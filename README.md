@@ -27,7 +27,7 @@ Some key features of the Simple x264/x265 Launcher software include:
 
 Simple x264 Launcher is *100% standalone*, i.e. it does **not** require Mircrosoft.NET, Java Runtime Environment or other "external" dependencies.
 
-The required Qt DLLs as well as the encoder binaries are *included* with the application. Frameservers, like *Avisynth* or *VapourSynth*, may need to be installed separately though.
+The required Qt DLLs are *included* with the application. At least one encoder must be present in the `toolset` directory, see [below](#updating-your-encoder-binaries). Frameservers, like *Avisynth* or *VapourSynth*, may need to be installed separately though.
 
 The minimum system requirements to run Simple x264/x265 Launcher are as follows:
 
@@ -150,6 +150,12 @@ InstallPath\
 
 
 # Updating Your Encoder Binaries #
+
+The encoder binaries are located in the `toolset\x86` (32-Bit) and `toolset\x64` (64-Bit) directories. At least *one* encoder is required. Encoders that are not installed will simply not be offered. The following files are supported:
+
+* `x264_x86.exe` or `x264_x64.exe`
+* `x265_x86.exe` or `x265_x64.exe`
+* `nvencc\nvencc.exe` (32-Bit) or `nvencc\nvencc64.exe` (64-Bit), including all the DLL files from the NVEncC package
 
 This application works best with the encoder binaries that are included in the distribution package. That's because these binaries have been tested to work properly with the GUI. Nonetheless, in some cases, you may wish to replace the included binaries with a newer encoder version or with an alternative build of the same version. Generally, newer versions of x264/x265 should work properly, though there is **no** guarantee! In rare cases, the CLI syntax (or console output) may have changed in a way that breaks compatibility with the GUI program. Furthermore, this application does **not** provide any support for "unofficial" patches. Usually custom builds that contain such patches will work anyway, but again there is **no** guarantee. Also, using *outdated* binaries with this application is **not** supported or intended. Please report bugs rather than reverting to an old version!
 

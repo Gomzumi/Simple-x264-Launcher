@@ -74,6 +74,9 @@ public:
 	void setCustomEncParams(const QString &custom) { m_custom_encoder = custom.trimmed(); }
 
 	//Stuff
+	//Switch to the other architecture, if the selected one is not available. Returns false, if the encoder is not available at all.
+	bool selectAvailableArch(const SysinfoModel *sysinfo);
+
 	bool equals(const OptionsModel *model);
 
 	//Static functions

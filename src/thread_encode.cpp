@@ -109,6 +109,17 @@ while(0)
 while(0)
 
 ///////////////////////////////////////////////////////////////////////////////
+// Helper Functions
+///////////////////////////////////////////////////////////////////////////////
+
+static const OptionsModel *copyOptions(const OptionsModel *const options, const SysinfoModel *const sysinfo)
+{
+	OptionsModel *const copy = new OptionsModel(*options);
+	copy->selectAvailableArch(sysinfo); /*use the other architecture, if the selected one is not available*/
+	return copy;
+}
+
+///////////////////////////////////////////////////////////////////////////////
 // Constructor & Destructor
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -117,7 +128,7 @@ EncodeThread::EncodeThread(const QString &sourceFileName, const QString &outputF
 	m_jobId(QUuid::createUuid()),
 	m_sourceFileName(sourceFileName),
 	m_outputFileName(outputFileName),
-	m_options(new OptionsModel(*options)),
+	m_options(copyOptions(options, sysinfo)),
 	m_sysinfo(sysinfo),
 	m_preferences(preferences),
 	m_jobObject(new JobObject),
@@ -235,6 +246,13 @@ int EncodeThread::threadMain(void)
 
 	unsigned int encoderRevision = UINT_MAX, sourceRevision = UINT_MAX;
 	bool encoderModified = false, sourceModified = false;
+
+	//Is encoder available?
+	if(!m_sysinfo->hasEncoder(m_options->encType(), m_options->encArch()))
+	{
+		log(tr("ERROR: The selected encoder is not installed!"));
+		CHECK_STATUS(m_abort, (ok = false));
+	}
 
 	log("Detect video encoder version:\n");
 

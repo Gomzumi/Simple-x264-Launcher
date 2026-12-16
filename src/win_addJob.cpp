@@ -142,9 +142,9 @@ AddJobDialog::AddJobDialog(QWidget *parent, OptionsModel *const options, Recentl
 	setMaximumHeight(height());
 
 	//Init encoder combobox
-	ui->cbxEncoderType->addItem(tr("x264 (AVC)"),  OptionsModel::EncType_X264);
-	ui->cbxEncoderType->addItem(tr("x265 (HEVC)"), OptionsModel::EncType_X265);
-	ui->cbxEncoderType->addItem(tr("NVEncC"),      OptionsModel::EncType_NVEnc);
+	if(m_sysinfo->hasEncoder(OptionsModel::EncType_X264))  ui->cbxEncoderType->addItem(tr("x264 (AVC)"),  OptionsModel::EncType_X264);
+	if(m_sysinfo->hasEncoder(OptionsModel::EncType_X265))  ui->cbxEncoderType->addItem(tr("x265 (HEVC)"), OptionsModel::EncType_X265);
+	if(m_sysinfo->hasEncoder(OptionsModel::EncType_NVEnc)) ui->cbxEncoderType->addItem(tr("NVEncC"),      OptionsModel::EncType_NVEnc);
 
 	//Init combobox items
 	ui->cbxTuning ->addItem(QString::fromLatin1(OptionsModel::SETTING_UNSPECIFIED));
@@ -326,7 +326,10 @@ void AddJobDialog::encoderIndexChanged(int index)
 	ui->cbxEncoderArch->clear();
 	for (quint32 archIdx = 0; archIdx < quint32(archs.count()); ++archIdx)
 	{
-		ui->cbxEncoderArch->addItem(archs[archIdx].first, archIdx);
+		if(m_sysinfo->hasEncoder(encType, archIdx))
+		{
+			ui->cbxEncoderArch->addItem(archs[archIdx].first, archIdx);
+		}
 	}
 
 	//Update encoder variants
@@ -424,7 +427,7 @@ void AddJobDialog::accept(void)
 		if (!m_sysinfo->getCPUFeatures(SysinfoModel::CPUFeatures_X64))
 		{
 			QMessageBox::warning(this, tr("64-Bit unsupported!"), tr("<nobr>Sorry, this computer does <b>not</b> support 64-Bit encoders!</nobr>"));
-			ui->cbxEncoderArch->setCurrentIndex(AbstractEncoderInfo::ARCH_TYPE_X86);
+			updateComboBox(ui->cbxEncoderArch, quint32(AbstractEncoderInfo::ARCH_TYPE_X86));
 			return;
 		}
 	}
@@ -592,6 +595,10 @@ void AddJobDialog::templateSelected(void)
 		m_lastTemplateName = ui->cbxTemplate->itemText(ui->cbxTemplate->currentIndex());
 		REMOVE_USAFED_ITEM;
 		restoreOptions(options);
+		if(!m_sysinfo->hasEncoder(options->encType(), options->encArch()))
+		{
+			configurationChanged(); /*encoder is not available, a different one has been selected*/
+		}
 	}
 }
 

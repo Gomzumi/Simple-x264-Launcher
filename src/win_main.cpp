@@ -883,11 +883,22 @@ void MainWindow::init(void)
 	//---------------------------------------
 		
 	qDebug("[Validating binaries]");
-	QString failedPath;
-	if(!BinariesCheckThread::check(m_sysinfo.data(), &failedPath))
+	QStringList brokenFiles;
+	const bool haveEncoder = BinariesCheckThread::check(m_sysinfo.data(), brokenFiles);
+	if(!brokenFiles.isEmpty())
 	{
-		QMessageBox::critical(this, tr("Invalid File!"), tr("<nobr>At least one tool is missing or is not a valid Win32/Win64 binary:</nobr><br><tt>%1</tt><br><br><nobr>Please re-install the program in order to fix the problem!</nobr>").replace("-", "&minus;").arg(QDir::toNativeSeparators(failedPath).toHtmlEscaped()));
-		qFatal("At least one tool is missing or is not a valid Win32/Win64 binary. Program will exit now!");
+		QMessageBox::warning(this, tr("Incomplete Encoder"), tr("<nobr>At least one encoder can <b>not</b> be used, because the following files are missing or invalid:</nobr><br><br><tt>%1</tt>").replace("-", "&minus;").arg(QDir::toNativeSeparators(brokenFiles.join(QLatin1Char('\n'))).toHtmlEscaped().replace(QLatin1Char('\n'), QLatin1String("<br>"))));
+	}
+	if(!haveEncoder)
+	{
+		QMessageBox::critical(this, tr("No Encoder Found"), tr("<nobr>No encoder was found! Please put at least one encoder (x264, x265 or NVEncC) into the directory:</nobr><br><br><tt>%1</tt>").replace("-", "&minus;").arg(QDir::toNativeSeparators(QString("%1/toolset").arg(m_sysinfo->getAppPath())).toHtmlEscaped()));
+		INIT_ERROR_EXIT();
+	}
+
+	//Make sure that the "last used" options refer to an available encoder
+	if(!m_options->selectAvailableArch(m_sysinfo.data()))
+	{
+		m_options.reset(new OptionsModel(m_sysinfo.data()));
 	}
 	qDebug(" ");
 	
