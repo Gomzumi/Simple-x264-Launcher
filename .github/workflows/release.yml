@@ -46,6 +46,8 @@ jobs:
           host: windows
           target: desktop
           arch: win64_msvc2022_64
+          # aqtinstall 3.3.0 can not install Qt 6.11 or later on Windows, use "aqtversion" once there is a newer release
+          aqtsource: git+https://github.com/miurahr/aqtinstall@4c759852b1108cc801d8e24979136b895b5155d4
           cache: true
 
       - name: Configure
